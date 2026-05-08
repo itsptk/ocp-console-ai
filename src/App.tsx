@@ -44,7 +44,7 @@ function App() {
           whiteSpace: 'nowrap',
         }}
       >
-        Conceptual design - Not pixel perfect
+        Conceptual design · Not for implementation
       </div>
       <Routes>
         <Route path="/" element={<LandingPage />} />

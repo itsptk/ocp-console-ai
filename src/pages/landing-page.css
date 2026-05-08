@@ -1,133 +1,107 @@
-/* Standalone landing (no console sidebar) — share / entry */
+/* Splash / landing page — full-page centered card */
 
-.co-landing-page.pf-v6-c-page {
-  min-height: 100%;
-  background: transparent;
+.co-splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #fff;
+  padding: 2rem;
 }
 
-.co-landing-page.pf-v6-c-page .pf-v6-c-page__main-section {
-  --pf-v6-c-page__main-section--BackgroundColor: transparent;
+.co-splash__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  gap: 0;
 }
 
-.co-landing-cta-link {
+/* Red Hat logo icon */
+.co-splash__logo.pf-v6-svg-inline-icon,
+.co-splash__logo {
+  width: 64px;
+  height: 64px;
+  color: #ee0000;
+  margin-block-end: 1.5rem;
+}
+
+/* Title */
+.co-splash__title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #151515;
+  margin: 0 0 0.25rem;
+}
+
+.co-splash__title-sub {
+  font-weight: 700;
+}
+
+/* Meta lines */
+.co-splash__meta {
+  font-size: 0.9rem;
+  color: #6a6e73;
+  margin: 0.2rem 0 0;
+}
+
+.co-splash__meta--label {
+  margin-block-start: 1rem;
+  font-size: 0.95rem;
+  color: #151515;
+}
+
+.co-splash__ticket {
+  color: #c9006b;
+  text-decoration: none;
+}
+
+.co-splash__ticket:hover {
+  text-decoration: underline;
+}
+
+/* Disclaimer */
+.co-splash__disclaimer {
+  font-size: 0.85rem;
+  color: #c46100;
+  margin: 1.25rem 0 1.5rem;
+  max-width: 36ch;
+}
+
+/* CTA button wrapper */
+.co-splash__cta-link {
   display: inline-block;
   text-decoration: none;
 }
 
-.co-landing-cta-link:focus-visible {
+.co-splash__cta-link:focus-visible {
   outline-offset: 2px;
 }
 
-.co-landing-masthead {
-  background: #151515;
-  border-block-end: 1px solid var(--pf-t--global--border--color--default);
-}
-
-.co-landing-masthead__inner {
+/* Fixed bottom-right badge */
+.co-splash__badge {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--pf-t--global--spacer--md);
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-block: var(--pf-t--global--spacer--sm);
-  padding-inline: var(--pf-t--global--spacer--lg);
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1.5px solid #f4aab9;
+  border-radius: 999px;
+  background: #fff;
+  color: #c9006b;
+  font-size: 12px;
+  font-family: inherit;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 9999;
 }
 
-.co-landing-masthead__brand {
-  display: block;
-  line-height: 0;
-}
-
-.co-landing-masthead__brand img {
-  display: block;
-}
-
-.co-landing-masthead__badge {
-  font-size: var(--pf-t--global--font--size--sm);
-  color: var(--pf-t--global--text--color--inverse);
-  opacity: 0.85;
-}
-
-.co-landing-hero.pf-v6-c-page__main-section {
-  padding-block: var(--pf-t--global--spacer--2xl);
-}
-
-.co-landing-hero__title {
-  margin-block-end: var(--pf-t--global--spacer--md);
-  letter-spacing: -0.02em;
-}
-
-.co-landing-hero__lead {
-  font-size: var(--pf-t--global--font--size--lg);
-  max-width: 52rem;
-  color: var(--pf-t--global--text--color--subtle);
-}
-
-.co-landing-features.pf-v6-c-page__main-section {
-  padding-block: var(--pf-t--global--spacer--xl);
-  border-block-start: 1px solid var(--pf-t--global--border--color--default);
-}
-
-.co-landing-card.pf-v6-c-card {
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(3, 3, 3, 0.06);
-}
-
-.co-landing-card__icon {
-  color: var(--co-overview-link, #06c);
-}
-
-.co-landing-card__icon--ok {
-  color: #3e8635;
-}
-
-.co-landing-list.pf-v6-c-list {
-  margin: 0;
-}
-
-.co-landing-code {
-  font-size: 0.9em;
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-  background: var(--pf-t--global--background--color--secondary--default);
-}
-
-.co-landing-share.pf-v6-c-page__main-section {
-  padding-block: var(--pf-t--global--spacer--2xl);
-}
-
-.co-landing-share__text {
-  margin-block: var(--pf-t--global--spacer--md) var(--pf-t--global--spacer--lg);
-  max-width: 52rem;
-}
-
-.co-landing-terminal {
-  max-width: 40rem;
-  padding: var(--pf-t--global--spacer--md) var(--pf-t--global--spacer--lg);
-  border-radius: 8px;
-  background: #1e1e1e;
-  color: #e0e0e0;
-  font-family: var(--pf-t--global--font--family--mono);
-  font-size: var(--pf-t--global--font--size--sm);
-  line-height: 1.5;
-  overflow-x: auto;
-}
-
-.co-landing-terminal pre {
-  margin: 0;
-  white-space: pre-wrap;
-}
-
-.co-landing-terminal__hint {
-  color: #8a8d90;
-}
-
-.co-landing-divider {
-  margin-block: var(--pf-t--global--spacer--xl);
-}
-
-.co-landing-footnote {
-  color: var(--pf-t--global--text--color--subtle);
+.co-splash__badge-icon {
+  width: 12px;
+  height: 12px;
 }
