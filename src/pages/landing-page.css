@@ -1,61 +1,83 @@
-/* Splash / landing page — full-page centered card */
+/* Landing / splash page — matches itsptk.github.io/ome-console/ */
+
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&family=Red+Hat+Text:wght@400;500&display=swap');
+
+/* ── Layout ── */
 
 .co-splash {
   display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #fff;
   padding: 2rem;
+  background: #fff;
 }
 
-.co-splash__card {
+.co-splash__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  max-width: 480px;
+  gap: 1.5rem;
   width: 100%;
-  gap: 0;
+  max-width: 576px;
+  text-align: center;
 }
 
-/* Red Hat logo icon */
-.co-splash__logo.pf-v6-svg-inline-icon,
-.co-splash__logo {
+/* ── Hat image ── */
+
+.co-splash__hat {
   width: 64px;
   height: 64px;
-  color: #ee0000;
-  margin-block-end: 1.5rem;
+  object-fit: contain;
 }
 
-/* Title */
+/* ── Heading block ── */
+
+.co-splash__heading-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .co-splash__title {
-  font-size: 1.75rem;
+  margin: 0 0 0.75rem;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 1.875rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.15;
   color: #151515;
-  margin: 0 0 0.25rem;
+  text-align: center;
 }
 
-.co-splash__title-sub {
-  font-weight: 700;
+@media (min-width: 640px) {
+  .co-splash__title {
+    font-size: 2.25rem;
+  }
 }
 
-/* Meta lines */
-.co-splash__meta {
-  font-size: 0.9rem;
-  color: #6a6e73;
-  margin: 0.2rem 0 0;
+.co-splash__subtitle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
 }
 
-.co-splash__meta--label {
-  margin-block-start: 1rem;
-  font-size: 0.95rem;
-  color: #151515;
+.co-splash__subtitle {
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #4d4d4d;
 }
 
 .co-splash__ticket {
-  color: #c9006b;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #0066cc;
   text-decoration: none;
 }
 
@@ -63,45 +85,95 @@
   text-decoration: underline;
 }
 
-/* Disclaimer */
+/* ── Meta block ── */
+
+.co-splash__meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: center;
+  width: 100%;
+}
+
+.co-splash__meta {
+  margin: 0;
+  font-family: 'Red Hat Text', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #4d4d4d;
+}
+
+.co-splash__date {
+  margin: 0;
+  font-family: 'Red Hat Text', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #4d4d4d;
+  text-align: center;
+}
+
 .co-splash__disclaimer {
-  font-size: 0.85rem;
-  color: #c46100;
-  margin: 1.25rem 0 1.5rem;
-  max-width: 36ch;
+  margin: 0;
+  font-family: 'Red Hat Text', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #ff13f0;
 }
 
-/* CTA button wrapper */
-.co-splash__cta-link {
-  display: inline-block;
+/* ── Actions ── */
+
+.co-splash__actions {
+  display: flex;
+  justify-content: center;
+}
+
+.co-splash__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  font-family: 'Red Hat Text', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  border-radius: 6px;
   text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+  cursor: pointer;
 }
 
-.co-splash__cta-link:focus-visible {
-  outline-offset: 2px;
+.co-splash__btn--primary {
+  background: #0066cc;
+  color: #fff;
+  border: none;
 }
 
-/* Fixed bottom-right badge */
+.co-splash__btn--primary:hover {
+  opacity: 0.9;
+}
+
+/* ── Bottom-right badge ── */
+
 .co-splash__badge {
   position: fixed;
   bottom: 16px;
   right: 16px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 5px 12px;
-  border: 1.5px solid #f4aab9;
+  border: 1.5px solid #f9a;
   border-radius: 999px;
   background: #fff;
   color: #c9006b;
+  font-family: 'Red Hat Text', sans-serif;
   font-size: 12px;
-  font-family: inherit;
+  font-weight: 500;
   pointer-events: none;
   white-space: nowrap;
   z-index: 9999;
-}
-
-.co-splash__badge-icon {
-  width: 12px;
-  height: 12px;
 }
