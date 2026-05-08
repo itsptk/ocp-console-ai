@@ -9,7 +9,7 @@ export const LandingPage = () => {
     <div className="co-splash">
       <div className="co-splash__inner">
         <img
-          src={`${import.meta.env.BASE_URL}redhat-hat.png`}
+          src={`${import.meta.env.BASE_URL}redhat-hat-v2.png`}
           alt="Red Hat"
           className="co-splash__hat"
         />
