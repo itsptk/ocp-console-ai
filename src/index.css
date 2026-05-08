@@ -1,0 +1,32 @@
+html {
+  color-scheme: light;
+  min-height: 100%;
+  /* Fallback if image fails to load */
+  background-color: var(--pf-t--global--background--color--secondary--default, #f0f0f0);
+  background-image: var(--co-site-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    background-attachment: scroll;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+}
+
+#root {
+  background: transparent;
+}

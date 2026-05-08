@@ -1,0 +1,1480 @@
+/**
+ * OpenShift Console visual parity (demo): masthead tweaks + glass sidebar nav.
+ */
+
+:root {
+  /* Matches console / PF brand accent used for active nav marker */
+  --co-console-nav-accent: #c9190b;
+  --co-console-sidebar-surface: #fff;
+  --co-console-nav-pill: #eeeff1;
+  --co-overview-canvas: #f0f0f0;
+  --co-overview-link: #06c;
+  --co-overview-nested-surface: #f0f0f0;
+  /* Getting started card — column accents (console reference) */
+  --co-gs-purple: #575296;
+  --co-gs-orange: #c46100;
+  --co-gs-text: #151515;
+  --co-gs-muted: #6a6e73;
+  /* Horizontal gap between floating nav card and main content (xl+ layout) */
+  --co-console-sidebar-main-gap: var(--pf-t--global--spacer--md);
+  /* Vertical gap between masthead and the sidebar + main row (xl+ layout) */
+  --co-console-masthead-chrome-gap: var(--pf-t--global--spacer--lg);
+  /* Sidebar nav (OpenShift-ish rail) */
+  --co-console-nav-font-section: 1rem;
+  --co-console-nav-font-item: 0.875rem;
+  --co-console-nav-text: #151515;
+  --co-console-nav-text-muted: #6a6e73;
+  /* Active subnav: thin rounded red bar + gap + gray pill (reference) */
+  --co-console-nav-active-bar-width: 3px;
+  --co-console-nav-active-bar-height: 1.125rem;
+  --co-console-nav-active-pill-gap: 0.375rem;
+  --co-console-nav-active-pill-offset: calc(
+    var(--co-console-nav-active-bar-width) + var(--co-console-nav-active-pill-gap)
+  );
+  --co-console-nav-accent-bar: #ee0000;
+}
+
+/* ─── Masthead ─── */
+/* OpenShift console–style: white bar + soft grey elevation on bottom edge */
+.co-console-page #page-main-header {
+  --pf-v6-c-masthead--BackgroundColor: var(--pf-t--global--background--color--primary--default);
+  background-color: var(--pf-t--global--background--color--primary--default);
+  border-block-end: none;
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, var(--pf-t--global--border--color--default) 85%, transparent),
+    0 4px 12px rgb(3 7 18 / 0.08),
+    0 2px 4px rgb(3 7 18 / 0.04);
+  position: relative;
+  z-index: 200;
+}
+
+.co-console-masthead-icon-toggle.pf-v6-c-menu-toggle.pf-m-plain {
+  border-radius: var(--pf-t--global--border--radius--pill, 9999px);
+}
+
+.co-masthead-notification.pf-v6-c-button.pf-m-plain {
+  gap: var(--pf-t--global--spacer--xs);
+}
+
+.co-user-menu.pf-v6-c-menu-toggle.pf-m-plain {
+  max-width: 14rem;
+}
+
+.co-username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Page chrome (grey field behind masthead + floating cards) ─── */
+
+.co-console-page.pf-v6-c-page {
+  --pf-v6-c-page--BackgroundColor: transparent;
+  /* PF6 sets frame via tokens + logical border-width longhands after `border: solid <color>` */
+  --pf-v6-c-page__main-container--BorderBlockStartWidth: 0;
+  --pf-v6-c-page__main-container--BorderBlockEndWidth: 0;
+  --pf-v6-c-page__main-container--BorderInlineStartWidth: 0;
+  --pf-v6-c-page__main-container--BorderInlineEndWidth: 0;
+}
+
+.co-console-page.pf-v6-c-page .pf-v6-c-page__main-container {
+  border: none !important;
+  border-block-start-width: 0 !important;
+  border-block-end-width: 0 !important;
+  border-inline-start-width: 0 !important;
+  border-inline-end-width: 0 !important;
+}
+
+/* Token + longhand: PF page.css often loads after this file via the component graph */
+.co-console-page.pf-v6-c-page .pf-v6-c-page__main .pf-v6-c-page__main-section {
+  --pf-v6-c-page__main-section--PaddingBlockStart: 0;
+  padding-block-start: 0 !important;
+  --pf-v6-c-page__main-section--PaddingBlockEnd: 0;
+  padding-block-end: 0 !important;
+}
+
+/* ─── Sidebar: floating white panel (matches console light / glass overview) ─── */
+
+.co-console-page .co-console-sidebar.pf-v6-c-page__sidebar .pf-v6-c-page__sidebar-body {
+  max-width: 265px !important;
+}
+
+@media (min-width: 75rem) {
+  /* Horizontal gutter between columns; vertical gap below masthead for sidebar + main together */
+  .co-console-page.pf-v6-c-page {
+    column-gap: var(--co-console-sidebar-main-gap);
+    row-gap: var(--co-console-masthead-chrome-gap);
+  }
+
+  .co-console-page .co-console-sidebar.pf-v6-c-page__sidebar.pf-m-expanded {
+    --pf-v6-c-page__sidebar--BackgroundColor: transparent;
+    background-color: transparent !important;
+    border-inline-end: none !important;
+    box-shadow: none !important;
+    /* Flush under masthead; keep bottom + inline inset for the floating card */
+    margin-block-start: 0;
+    margin-block-end: var(--pf-t--global--spacer--md);
+    margin-inline-start: var(--pf-t--global--spacer--md);
+    padding-inline-start: 0;
+    padding-block-end: 0;
+    align-self: start;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .co-console-page .co-console-sidebar.pf-v6-c-page__sidebar .pf-v6-c-page__sidebar-body {
+    max-width: 265px !important;
+    background-color: var(--co-console-sidebar-surface);
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 1px rgba(3, 3, 3, 0.06),
+      0 4px 14px rgba(3, 3, 3, 0.08);
+    padding-inline: var(--pf-t--global--spacer--md);
+    /* Flush with top of card — “Core platform” sits at top of rail like reference */
+    padding-block-start: 0;
+    padding-block-end: var(--pf-t--global--spacer--md);
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+  }
+
+  /*
+   * PF6 clears main margin when the sidebar is expanded (flush layout).
+   * Restore inset so the grey page chrome shows between nav and content.
+   */
+  .co-console-page .co-console-sidebar.pf-v6-c-page__sidebar:not(.pf-m-collapsed) + .pf-v6-c-page__main-container {
+    --pf-v6-c-page__main-container--MarginInlineEnd: var(--pf-t--global--spacer--md);
+    --pf-v6-c-page__main-container--BorderRadius: 16px;
+    --pf-v6-c-page__main-container--MaxHeight: calc(100dvh - 4.5rem);
+    box-shadow:
+      0 0 0 1px rgba(3, 3, 3, 0.06),
+      0 4px 14px rgba(3, 3, 3, 0.08);
+  }
+}
+
+@media (max-width: calc(75rem - 1px)) {
+  .co-console-page .co-console-sidebar.pf-v6-c-page__sidebar .pf-v6-c-page__sidebar-body {
+    max-width: 265px !important;
+    padding-inline: var(--pf-t--global--spacer--sm);
+  }
+}
+
+/* Perspective header row — “Core platform” inset from top of sidebar card */
+#core-platform-perspective {
+  padding-block-start: var(--pf-t--global--spacer--md);
+  padding-block-end: var(--pf-t--global--spacer--sm);
+  padding-inline: var(--pf-t--global--spacer--xs);
+  margin-block-end: var(--pf-t--global--spacer--xs);
+}
+
+.co-perspective-title {
+  font-size: var(--co-console-nav-font-section);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  color: var(--co-console-nav-text);
+}
+
+.co-perspective-icon {
+  flex-shrink: 0;
+  color: var(--co-console-nav-text-muted);
+}
+
+/* ─── Nav list + section headers (Home, Favorites, …) ─── */
+/*
+ * PF6: .pf-v6-c-nav__link::after is a full inset ring (nav.css). We strip it in
+ * the rail, then for active subnav only: ::before = rounded red bar, ::after =
+ * gray pill (z-index -1) with a gap between bar and pill per reference.
+ */
+
+.co-console-page .co-console-sidebar .co-console-nav {
+  --pf-v6-c-nav--PaddingBlockStart: 0;
+  --pf-v6-c-nav--PaddingBlockEnd: 0;
+  --pf-v6-c-nav--PaddingInlineStart: 0;
+  --pf-v6-c-nav--PaddingInlineEnd: 0;
+  --pf-v6-c-nav--RowGap: var(--pf-t--global--spacer--xs);
+  /* Default link tokens (PF uses these for color + ::after border width) */
+  --pf-v6-c-nav__link--FontSize: var(--co-console-nav-font-item);
+  --pf-v6-c-nav__link--Color: var(--co-console-nav-text-muted);
+  --pf-v6-c-nav__link--hover--Color: var(--co-console-nav-text);
+  --pf-v6-c-nav__link--m-current--Color: var(--co-console-nav-text);
+  --pf-v6-c-nav__link--m-current--BackgroundColor: var(--co-console-nav-pill);
+  --pf-v6-c-nav__link--BorderWidth: 0;
+  --pf-v6-c-nav__link--hover--BorderWidth: 0;
+  --pf-v6-c-nav__link--m-current--BorderWidth: 0;
+}
+
+.oc-perspective-nav.pf-v6-c-nav__list {
+  padding-top: 0;
+}
+
+.co-console-page .co-console-sidebar .oc-perspective-nav > .pf-v6-c-nav__item > .pf-v6-c-nav__link {
+  font-size: var(--co-console-nav-font-section) !important;
+  font-weight: var(--pf-t--global--font--weight--body--bold) !important;
+  color: var(--co-console-nav-text) !important;
+  border-radius: 8px;
+}
+
+.co-console-page .co-console-sidebar .oc-perspective-nav > .pf-v6-c-nav__item > .pf-v6-c-nav__link:hover {
+  color: var(--co-console-nav-text) !important;
+}
+
+.co-console-page .co-console-sidebar .oc-perspective-nav > .pf-v6-c-nav__item > .pf-v6-c-nav__link::after {
+  border: none !important;
+}
+
+.co-console-page .co-console-sidebar .pf-v6-c-nav__subnav {
+  --pf-v6-c-nav__subnav--PaddingInlineStart: var(--pf-t--global--spacer--lg);
+  --pf-v6-c-nav__subnav--PaddingBlockStart: var(--pf-t--global--spacer--xs);
+  --pf-v6-c-nav__subnav--PaddingBlockEnd: var(--pf-t--global--spacer--xs);
+  --pf-v6-c-nav__list--RowGap: var(--pf-t--global--spacer--xs);
+}
+
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link {
+  font-size: var(--co-console-nav-font-item) !important;
+  color: var(--co-console-nav-text-muted) !important;
+  border-radius: 6px;
+  border-inline-start: none !important;
+  padding-inline-start: var(--pf-t--global--spacer--sm) !important;
+}
+
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link::after {
+  border: none !important;
+}
+
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link:not(.pf-m-current):hover {
+  color: var(--co-console-nav-text) !important;
+  background-color: var(--pf-t--global--background--color--action--plain--alt--hover) !important;
+}
+
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link.pf-m-current,
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link.pf-m-current:hover {
+  --pf-v6-c-nav__link--m-current--BorderWidth: 0 !important;
+  --pf-v6-c-nav__link--BorderWidth: 0 !important;
+  position: relative;
+  isolation: isolate;
+  color: #151515 !important;
+  font-size: var(--co-console-nav-font-item) !important;
+  font-weight: var(--pf-t--global--font--weight--body--bold) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-inline-start: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  /* Room for red bar + gap + pill padding (text sits inside pill, not under bar) */
+  padding-block: var(--pf-t--global--spacer--xs) !important;
+  padding-inline-start: calc(
+    var(--co-console-nav-active-pill-offset) + var(--pf-t--global--spacer--md)
+  ) !important;
+  padding-inline-end: var(--pf-t--global--spacer--md) !important;
+}
+
+/* Rounded vertical red cap (active) — sits left of gap */
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link.pf-m-current::before {
+  content: '' !important;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-start: 0;
+  width: var(--co-console-nav-active-bar-width);
+  height: var(--co-console-nav-active-bar-height);
+  border-radius: var(--pf-t--global--border--radius--pill, 9999px);
+  background-color: var(--co-console-nav-accent-bar);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Gray pill behind label; PF ::after ring replaced — z-index -1 sits under link text */
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link.pf-m-current::after,
+.co-console-page .co-console-sidebar section.pf-v6-c-nav__subnav .pf-v6-c-nav__link.pf-m-current:hover::after {
+  content: '' !important;
+  position: absolute !important;
+  border: none !important;
+  inset: unset !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: var(--co-console-nav-active-pill-offset) !important;
+  width: auto !important;
+  height: auto !important;
+  background-color: var(--co-console-nav-pill) !important;
+  border-radius: var(--pf-t--global--border--radius--pill, 9999px) !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* ─── Overview page: canvas, white shell, tabs, getting started card ─── */
+
+.co-overview-canvas {
+  min-height: 100%;
+  padding: 0;
+}
+
+/* Let global glass background show through main column */
+.co-console-page.pf-v6-c-page .pf-v6-c-page__main-section.pf-m-secondary,
+.co-console-page.pf-v6-c-page .pf-v6-c-page__main-section {
+  --pf-v6-c-page__main-section--BackgroundColor: transparent;
+}
+
+.co-overview-shell {
+  max-width: 100%;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgba(3, 3, 3, 0.06),
+    0 2px 8px rgba(3, 3, 3, 0.06),
+    0 8px 24px rgba(3, 3, 3, 0.06);
+  overflow: hidden;
+}
+
+.co-overview-header {
+  padding-block: var(--pf-t--global--spacer--xl);
+  padding-inline: var(--pf-t--global--spacer--2xl);
+}
+
+.co-overview-page-title {
+  font-family: var(--pf-t--global--font--family--heading);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  letter-spacing: -0.02em;
+}
+
+.co-overview-tabs.pf-v6-c-tabs {
+  --pf-v6-c-tabs__item--m-current__link--after--BorderColor: var(--co-console-nav-accent);
+  --pf-v6-c-tabs__item--m-current__link--after--BorderWidth: 3px;
+  --pf-v6-c-tabs--before--BorderColor: var(--pf-t--global--border--color--default);
+  padding-inline: var(--pf-t--global--spacer--2xl);
+}
+
+.co-overview-tabs.pf-v6-c-tabs:not(.pf-m-vertical) > .pf-v6-c-tabs__list::before {
+  border-block-end-width: var(--pf-t--global--border--width--regular);
+}
+
+.co-overview-tab-panel {
+  padding-block: var(--pf-t--global--spacer--lg) var(--pf-t--global--spacer--xl);
+  padding-inline: var(--pf-t--global--spacer--2xl);
+}
+
+.co-getting-started-card.pf-v6-c-card {
+  background-color: var(--co-overview-nested-surface) !important;
+  border: 1px solid rgba(3, 3, 3, 0.08);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.co-getting-started-card__header.pf-v6-c-card__header {
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--pf-t--global--spacer--lg);
+}
+
+.co-getting-started-title {
+  color: var(--co-gs-text);
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+}
+
+.co-getting-started-chevron {
+  padding: 0;
+  margin-inline-end: var(--pf-t--global--spacer--xs);
+}
+
+.co-getting-started-chevron[aria-expanded='true'] .pf-v6-svg {
+  transform: rotate(180deg);
+}
+
+.co-getting-started-chevron .pf-v6-svg {
+  transition: transform var(--pf-t--global--motion--duration--icon--default)
+    var(--pf-t--global--motion--timing-function--default);
+}
+
+.co-getting-started-card .pf-v6-c-card__body {
+  padding-block: var(--pf-t--global--spacer--2xl);
+  padding-inline: var(--pf-t--global--spacer--2xl);
+}
+
+@media (min-width: 75rem) {
+  .co-getting-started-card .pf-v6-c-card__body {
+    padding-inline: var(--pf-t--global--spacer--3xl);
+  }
+}
+
+.co-gs-setup-icon {
+  color: var(--co-overview-link);
+}
+
+.co-gs-setup-title {
+  color: var(--co-overview-link);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  font-family: var(--pf-t--global--font--family--heading);
+  margin-block-end: var(--pf-t--global--spacer--sm);
+}
+
+.co-getting-started-card .co-gs-body-text {
+  color: var(--co-gs-muted);
+}
+
+.co-gs-body-text {
+  color: var(--co-gs-text);
+  font-size: var(--pf-t--global--font--size--sm);
+  line-height: var(--pf-t--global--font--line-height--body);
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.co-gs-body-text--spaced {
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.co-gs-muted {
+  color: var(--co-gs-muted);
+  font-size: var(--pf-t--global--font--size--sm);
+  line-height: var(--pf-t--global--font--line-height--body);
+  margin-block-start: var(--pf-t--global--spacer--xs);
+  margin-block-end: 0;
+}
+
+.co-gs-link-list.pf-v6-c-list {
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.co-gs-link-list .pf-v6-c-list__item + .pf-v6-c-list__item {
+  margin-block-start: var(--pf-t--global--spacer--xs);
+}
+
+/* Primary inline links — dark text + arrow (not footer doc links) */
+.co-gs-inline-link.pf-v6-c-button.pf-m-link {
+  color: var(--co-gs-text);
+  font-size: var(--pf-t--global--font--size--sm);
+  font-weight: var(--pf-t--global--font--weight--body--default);
+  padding-inline-start: 0;
+}
+
+.co-gs-inline-link.pf-v6-c-button.pf-m-link:hover {
+  color: var(--co-gs-text);
+  text-decoration: underline;
+}
+
+.co-gs-setup-link.pf-v6-c-button.pf-m-link {
+  color: var(--co-overview-link);
+  font-size: var(--pf-t--global--font--size--sm);
+  font-weight: var(--pf-t--global--font--weight--body--default);
+  padding-inline-start: 0;
+}
+
+.co-gs-setup-link.pf-v6-c-button.pf-m-link:hover {
+  color: var(--co-overview-link);
+  text-decoration: underline;
+}
+
+.co-gs-link-row .co-gs-inline-link.pf-v6-c-button.pf-m-link,
+.co-gs-link-row .co-gs-setup-link.pf-v6-c-button.pf-m-link {
+  padding-block: var(--pf-t--global--spacer--2xs);
+  padding-inline: var(--pf-t--global--spacer--xs);
+  margin-inline-start: calc(-1 * var(--pf-t--global--spacer--xs));
+  border-radius: var(--pf-t--global--border--radius--default);
+}
+
+.co-gs-link-row .co-gs-inline-link.pf-v6-c-button.pf-m-link:hover,
+.co-gs-link-row .co-gs-inline-link.pf-v6-c-button.pf-m-link:focus-visible {
+  background-color: rgba(3, 3, 3, 0.06);
+}
+
+.co-gs-link-row .co-gs-setup-link.pf-v6-c-button.pf-m-link:hover,
+.co-gs-link-row .co-gs-setup-link.pf-v6-c-button.pf-m-link:focus-visible {
+  background-color: rgba(0, 102, 204, 0.1);
+}
+
+.co-gs-section-divider.pf-v6-c-divider {
+  margin-block: var(--pf-t--global--spacer--md);
+}
+
+.co-gs-three-col.pf-v6-l-grid {
+  row-gap: var(--pf-t--global--spacer--2xl);
+}
+
+@media screen and (min-width: 768px) {
+  .co-gs-three-col .co-gs-col:not(:last-child) {
+    border-inline-end: 1px solid var(--pf-t--global--border--color--default);
+    padding-inline-end: var(--pf-t--global--spacer--xl);
+    margin-inline-end: 0;
+  }
+
+  .co-gs-three-col .co-gs-col:not(:first-child) {
+    padding-inline-start: var(--pf-t--global--spacer--xl);
+  }
+}
+
+@media screen and (max-width: calc(768px - 1px)) {
+  .co-gs-three-col .co-gs-col:not(:last-child) {
+    border-block-end: 1px solid var(--pf-t--global--border--color--default);
+    padding-block-end: var(--pf-t--global--spacer--lg);
+    margin-block-end: var(--pf-t--global--spacer--md);
+  }
+}
+
+.co-doc-link.pf-v6-c-button.pf-m-link {
+  color: var(--co-overview-link);
+  font-size: var(--pf-t--global--font--size--sm);
+  font-weight: var(--pf-t--global--font--weight--body--default);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
+}
+
+.co-doc-link.pf-v6-c-button.pf-m-link:hover {
+  color: var(--co-overview-link);
+}
+
+.co-gs-heading-purple {
+  color: var(--co-gs-purple);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  font-family: var(--pf-t--global--font--family--heading);
+  margin-block-end: var(--pf-t--global--spacer--sm);
+}
+
+.co-gs-heading-orange {
+  color: var(--co-gs-orange);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  font-family: var(--pf-t--global--font--family--heading);
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.co-gs-col-icon {
+  flex-shrink: 0;
+}
+
+.co-gs-col-icon--purple {
+  color: var(--co-gs-purple);
+}
+
+.co-gs-col-icon--orange {
+  color: var(--co-gs-orange);
+}
+
+.co-gs-feature-stack.pf-v6-l-stack {
+  --pf-v6-l-stack--spacer-base: var(--pf-t--global--spacer--lg);
+}
+
+.co-gs-feature-title-link.pf-v6-c-button.pf-m-link {
+  color: var(--co-gs-text);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  font-size: var(--pf-t--global--font--size--body--default);
+  padding-block: var(--pf-t--global--spacer--2xs);
+  padding-inline: var(--pf-t--global--spacer--xs);
+  margin-inline-start: calc(-1 * var(--pf-t--global--spacer--xs));
+  border-radius: var(--pf-t--global--border--radius--default);
+}
+
+.co-gs-feature-title-link.pf-v6-c-button.pf-m-link:hover,
+.co-gs-feature-title-link.pf-v6-c-button.pf-m-link:focus-visible {
+  color: var(--co-gs-text);
+  text-decoration: underline;
+  background-color: rgba(3, 3, 3, 0.06);
+}
+
+.co-overview-bottom-grid {
+  margin-block-start: var(--pf-t--global--spacer--xs);
+}
+
+.co-overview-detail-card.pf-v6-c-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(3, 3, 3, 0.06);
+  border: 1px solid var(--pf-t--global--border--color--default);
+}
+
+/* ─── Pods list (OpenShift console–style) ─── */
+
+.co-pods-page,
+.co-secrets-page,
+.co-console-subpage {
+  background: var(--pf-t--global--background--color--primary--default);
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: var(--pf-t--global--border--radius--medium);
+  box-shadow: 0 1px 3px rgba(3, 3, 3, 0.06);
+  overflow: hidden;
+}
+
+/* Stack-based subpages (ConfigMaps, Events, …): padded body under title row */
+.co-console-subpage__main {
+  padding-block: 0 var(--pf-t--global--spacer--lg);
+  padding-inline: var(--pf-t--global--spacer--lg);
+}
+
+.co-console-subpage-meta {
+  display: block;
+  margin-block-start: var(--pf-t--global--spacer--sm);
+  color: var(--pf-t--global--text--color--subtle);
+}
+
+.co-console-subpage > .co-pods-page__title-row.pf-v6-l-split {
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+}
+
+.co-secrets-resource-s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #ec7a08;
+  color: #fff;
+  font-size: var(--pf-t--global--font--size--xs);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.co-secrets-split-create {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.co-secrets-split-create .pf-v6-c-button.pf-m-primary:first-of-type {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.co-secrets-split-create .pf-v6-c-button.pf-m-primary:last-of-type {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  margin-inline-start: -1px;
+  padding-inline: var(--pf-t--global--spacer--sm);
+}
+
+/* PatternFly TextInputGroup: one border around icon + field; pill corners to match secondary MenuToggle (Name) */
+.co-secrets-name-filter.pf-v6-c-text-input-group {
+  min-width: 14rem;
+  max-width: 22rem;
+  --pf-v6-c-text-input-group__text--BorderRadius--base: var(--pf-t--global--border--radius--pill, 9999px);
+}
+
+.co-pods-page__title-row.pf-v6-l-split {
+  padding-block: var(--pf-t--global--spacer--lg);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  align-items: flex-start;
+}
+
+.co-pods-toolbar.pf-v6-c-toolbar {
+  --pf-v6-c-toolbar--BackgroundColor: var(--pf-t--global--background--color--primary--default);
+  border-block-start: 1px solid var(--pf-t--global--border--color--default);
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+}
+
+.co-pods-toolbar.pf-v6-c-toolbar .co-pods-toolbar__content.pf-v6-c-toolbar__content {
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  align-items: center;
+  row-gap: var(--pf-t--global--spacer--sm);
+}
+
+.co-pods-toolbar__filter-cluster.pf-v6-c-toolbar__group {
+  align-items: center;
+}
+
+.co-pods-status-toggle.pf-v6-c-menu-toggle {
+  white-space: nowrap;
+}
+
+.co-pods-filter-input {
+  min-width: 14rem;
+  max-width: 22rem;
+}
+
+/* Match control heights so Status + filter sit on one clean baseline */
+.co-pods-toolbar__status-and-filter .pf-v6-c-menu-toggle,
+.co-pods-toolbar__status-and-filter .pf-v6-c-text-input-group,
+.co-pods-toolbar__status-and-filter .pf-v6-c-form-control,
+.co-pods-toolbar__status-and-filter .pf-v6-c-text-input-group__text-input {
+  align-self: center;
+}
+
+.co-pods-table-wrap {
+  background: var(--pf-t--global--background--color--primary--default);
+}
+
+.co-pods-col-name.pf-v6-c-table__td {
+  min-width: 14rem;
+}
+
+.co-pods-resource-p {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #009596;
+  color: #fff;
+  font-size: var(--pf-t--global--font--size--xs);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.co-pods-name-link.pf-v6-c-button.pf-m-link,
+.co-pods-owner-link.pf-v6-c-button.pf-m-link {
+  color: var(--co-overview-link);
+  padding-inline-start: 0;
+}
+
+.co-pods-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: 0.2rem;
+  border-radius: 50%;
+  background: var(--co-overview-link);
+  color: #fff;
+  font-size: 0.5625rem;
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.co-pods-status--running svg {
+  color: #3e8635;
+}
+
+.co-pods-status--pending svg {
+  color: #f0ab00;
+}
+
+.co-pods-status--failed svg {
+  color: var(--co-console-nav-accent);
+}
+
+.co-pods-status--crashloop {
+  color: var(--pf-t--global--color--status--danger--default);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+}
+
+.co-pods-status--crashloop svg {
+  color: var(--pf-t--global--color--status--danger--default);
+}
+
+.co-pods-created-globe svg {
+  color: var(--pf-t--global--icon--color--subtle);
+}
+
+/* ─── Pod details page ─── */
+
+.co-pod-detail-page {
+  background: var(--pf-t--global--background--color--primary--default);
+  border: none;
+  border-radius: var(--pf-t--global--border--radius--medium);
+  box-shadow:
+    0 1px 3px rgb(3 3 3 / 0.06),
+    0 1px 2px rgb(3 7 18 / 0.04);
+  overflow: hidden;
+}
+
+.co-pod-detail-project {
+  padding-block: var(--pf-t--global--spacer--sm);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  border-block-end: none;
+}
+
+.co-pod-detail-project-toggle.pf-v6-c-menu-toggle {
+  width: fit-content;
+  --pf-v6-c-menu-toggle--BorderWidth: 0;
+  --pf-v6-c-menu-toggle--hover--BorderWidth: 0;
+  --pf-v6-c-menu-toggle--expanded--BorderWidth: 0;
+  --pf-v6-c-menu-toggle--m-secondary--hover--BorderWidth: 0;
+  --pf-v6-c-menu-toggle--m-secondary--expanded--BorderWidth: 0;
+  box-shadow: none !important;
+  outline: none;
+  /* Align label with headings / breadcrumbs (PF adds default inline padding) */
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+}
+
+.co-pod-detail-project-toggle.pf-v6-c-menu-toggle .pf-v6-c-menu-toggle__main,
+.co-pod-detail-project-toggle.pf-v6-c-menu-toggle .pf-v6-c-menu-toggle__toggle {
+  padding-inline-start: 0;
+}
+
+.co-pod-detail-project-toggle.pf-v6-c-menu-toggle > button {
+  padding-inline-start: 0;
+}
+
+.co-pod-detail-breadcrumb.pf-v6-c-breadcrumb {
+  padding-block: var(--pf-t--global--spacer--sm);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  border-block-end: none;
+}
+
+.co-pod-detail-header {
+  padding-block: var(--pf-t--global--spacer--lg);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+}
+
+.co-pod-detail-resource-p {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #3e8635;
+  color: #fff;
+  font-size: var(--pf-t--global--font--size--sm);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  line-height: 1;
+}
+
+.co-udn-resource-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: 0.35rem;
+  border-radius: 50%;
+  background: #06c;
+  color: #fff;
+  font-size: 0.5rem;
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.co-pod-detail-title {
+  margin: 0;
+}
+
+.co-pod-detail-status-label.pf-v6-c-label {
+  vertical-align: middle;
+}
+
+.co-pod-detail-crashloop-alert {
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.co-pod-detail-crashloop-alert__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-t--global--spacer--xs);
+}
+
+.co-pod-detail-crashloop-alert__icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.co-pod-detail-tabs.pf-v6-c-tabs {
+  --pf-v6-c-tabs__link--m-current--after--BorderColor: var(--co-overview-link);
+}
+
+.co-pod-detail-tab-body {
+  padding-block: var(--pf-t--global--spacer--lg);
+  padding-inline: var(--pf-t--global--spacer--lg);
+}
+
+.co-pod-detail-section-title {
+  margin-block-end: var(--pf-t--global--spacer--lg);
+}
+
+.co-pod-detail-dl-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--pf-t--global--spacer--2xl);
+}
+
+@media (min-width: 992px) {
+  .co-pod-detail-dl-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.co-pod-detail-dl.pf-v6-c-description-list {
+  margin: 0;
+}
+
+.co-pod-detail-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: 0.25rem;
+  border-radius: 50%;
+  font-size: 0.5625rem;
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  color: #fff;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.co-pod-detail-kind-badge--ns {
+  background: #3e8635;
+}
+
+.co-pod-detail-kind-badge--node {
+  background: #575296;
+}
+
+.co-pod-detail-kind-badge--secret {
+  background: #ec7a08;
+}
+
+.co-pod-detail-kind-badge--pdb {
+  border-radius: var(--pf-t--global--border--radius--default);
+  min-width: auto;
+  padding-inline: 0.35rem;
+  font-size: 0.5rem;
+  background: var(--co-overview-link);
+}
+
+.co-pod-detail-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: 0.2rem;
+  border-radius: 50%;
+  background: var(--co-overview-link);
+  color: #fff;
+  font-size: 0.5625rem;
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  line-height: 1;
+}
+
+.co-pod-detail-inline-icon {
+  color: var(--pf-t--global--icon--color--subtle);
+  width: 1rem;
+  height: 1rem;
+}
+
+.co-pod-detail-status-sync {
+  color: #3e8635;
+  width: 1rem;
+  height: 1rem;
+}
+
+.co-pod-detail-traffic-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--pf-t--global--icon--color--subtle);
+}
+
+.co-pod-detail-tab-body--terminal {
+  padding: 0;
+}
+
+.co-pod-detail-tab-body--yaml {
+  padding: 0;
+}
+
+/* Pod YAML tab — console-style editor (toolbar + gutter + Prism) */
+.co-pod-yaml-view {
+  overflow: hidden;
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: var(--pf-t--global--border--radius--medium);
+  background: #fff;
+}
+
+.co-pod-yaml-toolbar {
+  padding-block: var(--pf-t--global--spacer--xs);
+  padding-inline: var(--pf-t--global--spacer--sm);
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+  background: #eeeff1;
+}
+
+.co-pod-yaml-toolbar .pf-v6-c-button.pf-m-plain {
+  color: var(--pf-t--global--icon--color--regular);
+}
+
+.co-pod-yaml-shortcuts.pf-v6-c-button.pf-m-link {
+  font-size: var(--pf-t--global--font--size--sm);
+  color: var(--pf-t--global--text--color--link--default);
+}
+
+.co-pod-yaml-copied {
+  font-size: var(--pf-t--global--font--size--sm);
+  color: var(--pf-t--global--palette--green-60);
+  white-space: nowrap;
+}
+
+.co-pod-yaml-body {
+  display: flex;
+  max-height: min(70vh, 48rem);
+  min-height: 12rem;
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.co-pod-yaml-gutter {
+  flex: none;
+  min-width: 2.75rem;
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--pf-t--global--spacer--sm) var(--pf-t--global--spacer--md);
+  border-inline-end: 1px solid var(--pf-t--global--border--color--default);
+  background: #f8f8f8;
+  color: #8b8d8f;
+  text-align: right;
+  user-select: none;
+}
+
+.co-pod-yaml-gutter-line {
+  min-height: calc(13px * 1.5);
+}
+
+.co-pod-yaml-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background-color: #fff;
+}
+
+.co-pod-yaml-code {
+  margin: 0;
+  padding: var(--pf-t--global--spacer--md);
+  white-space: pre;
+  tab-size: 2;
+  color: #151515;
+}
+
+.co-pod-yaml-code .language-yaml {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Prism YAML — light theme aligned with OpenShift editor */
+.co-pod-yaml-code .token.comment,
+.co-pod-yaml-code .token.prolog,
+.co-pod-yaml-code .token.doctype,
+.co-pod-yaml-code .token.cdata {
+  color: #6a6e73;
+  font-style: italic;
+}
+
+.co-pod-yaml-code .token.punctuation {
+  color: #6a6e73;
+}
+
+/* Keys (Prism maps YAML keys to atrule) */
+.co-pod-yaml-code .token.atrule,
+.co-pod-yaml-code .token.property {
+  color: #a45a1e;
+}
+
+.co-pod-yaml-code .token.string {
+  color: #1e6b2f;
+}
+
+.co-pod-yaml-code .token.number,
+.co-pod-yaml-code .token.datetime {
+  color: #0066cc;
+}
+
+.co-pod-yaml-code .token.boolean,
+.co-pod-yaml-code .token.important,
+.co-pod-yaml-code .token.tag {
+  color: #0066cc;
+}
+
+.co-pod-yaml-code .token.directive {
+  color: #5c0e70;
+}
+
+.co-pod-yaml-code .token.key {
+  color: #a45a1e;
+}
+
+/* Pod Terminal tab — demo shell (e.g. sestatus for SELinux) */
+.co-pod-terminal {
+  overflow: hidden;
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: var(--pf-t--global--border--radius--medium);
+  font-family: var(--pf-t--global--font--family--mono);
+  background: #1b1b1b;
+  color: #f0f0f0;
+}
+
+.co-pod-terminal__chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--pf-t--global--spacer--xs) var(--pf-t--global--spacer--md);
+  border-block-end: 1px solid #3c3f42;
+  background: #2a2a2a;
+  font-size: var(--pf-t--global--font--size--sm);
+}
+
+.co-pod-terminal__chrome-label {
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+}
+
+.co-pod-terminal__chrome-meta {
+  color: #aaabac;
+}
+
+.co-pod-terminal__screen {
+  margin: 0;
+  min-height: 14rem;
+  padding: var(--pf-t--global--spacer--md);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--pf-t--global--font--size--sm);
+  line-height: 1.55;
+}
+
+.co-pod-terminal__prompt {
+  color: #73bcf7;
+}
+
+.co-pod-terminal__out {
+  color: #e0e0e0;
+}
+
+.co-pod-terminal__out--dim {
+  color: #aaabac;
+}
+
+.co-pod-terminal__hl {
+  color: #7dc3e8;
+}
+
+.co-pod-terminal__url {
+  color: #b8bbbe;
+  word-break: break-all;
+}
+
+.co-pod-terminal__err {
+  color: #f88f8f;
+}
+
+.co-pod-terminal__err--title {
+  display: block;
+  margin-block-start: var(--pf-t--global--spacer--sm);
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+}
+
+.co-pod-terminal__ansi-red {
+  color: #f55;
+}
+
+.co-pod-terminal__ansi-yellow {
+  color: #f0ab00;
+}
+
+.co-pod-terminal__ansi-green {
+  color: #5ba352;
+}
+
+.co-pod-terminal__ansi-white {
+  color: #fff;
+}
+
+/* NetworkPolicy list + detail (console-style) */
+.co-np-resource-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: 0.25rem;
+  border-radius: 50%;
+  background: #06c;
+  color: #fff;
+  font-size: 0.5625rem;
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+/* NetworkPolicies list — single white card (header + table), console-like spacing */
+.co-netpol-list-page {
+  --co-netpol-list-inline: var(--pf-t--global--spacer--lg);
+  background: #fff;
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(3, 3, 3, 0.06);
+  overflow: hidden;
+}
+
+.co-netpol-list-title {
+  margin: 0;
+}
+
+.co-netpol-list-table-shell {
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--co-netpol-list-inline);
+  padding-block-end: var(--pf-t--global--spacer--lg);
+  background: #fff;
+}
+
+.co-netpol-list-table-shell .pf-v6-c-table {
+  margin: 0;
+}
+
+/* Title row directly under project strip (no toolbar): separate from table */
+.co-netpol-list-page > .co-pods-page__title-row.pf-v6-l-split {
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+}
+
+.co-netpol-yaml-editor-card {
+  overflow: hidden;
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: var(--pf-t--global--border--radius--medium);
+  background: #fff;
+}
+
+.co-netpol-yaml-editor-card .co-pod-yaml-view {
+  border: none;
+  border-radius: 0;
+}
+
+.co-netpol-yaml-footer {
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  border-block-start: 1px solid var(--pf-t--global--border--color--default);
+  background: #fff;
+}
+
+/* NetworkPolicy details — white resource card, ROSA-like spacing + aligned tabs */
+.co-netpol-detail-page {
+  --co-netpol-detail-inline: var(--pf-t--global--spacer--lg);
+  background: #fff;
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(3, 3, 3, 0.06);
+  overflow: hidden;
+}
+
+/* Align with pod/secrets detail: compact project strip */
+.co-netpol-detail-page > .co-pod-detail-project {
+  padding-inline: var(--co-netpol-detail-inline);
+}
+
+.co-netpol-detail-breadcrumb.pf-v6-c-breadcrumb {
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--co-netpol-detail-inline);
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+  background: #fff;
+}
+
+.co-netpol-detail-breadcrumb.pf-v6-c-breadcrumb .pf-v6-c-breadcrumb__list {
+  margin-block: 0;
+}
+
+.co-netpol-detail-header {
+  padding-block-start: var(--pf-t--global--spacer--sm);
+  padding-block-end: var(--pf-t--global--spacer--2xl);
+  padding-inline: var(--co-netpol-detail-inline);
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+  background: #fff;
+}
+
+/* Tabs share the same horizontal inset as breadcrumbs (no extra PF tab inset) */
+.co-netpol-detail-tabs.pf-v6-c-tabs {
+  background: #fff;
+  padding-inline: var(--co-netpol-detail-inline);
+}
+
+.co-netpol-detail-tabs.pf-v6-c-tabs .pf-v6-c-tabs__list {
+  padding-inline: 0;
+}
+
+.co-netpol-detail-page .co-pod-detail-tab-body {
+  padding-inline: var(--co-netpol-detail-inline);
+}
+
+.co-netpol-detail-page .co-pod-detail-tab-body--yaml {
+  padding-block-start: var(--pf-t--global--spacer--md);
+  padding-block-end: var(--pf-t--global--spacer--lg);
+}
+
+/* Pod details — Metrics / Environment / Logs demo tabs */
+.co-pod-metrics-intro {
+  margin-block-end: var(--pf-t--global--spacer--md);
+  color: var(--pf-t--global--text--color--subtle);
+}
+
+/* Pod metrics — OpenShift console metric card parity (reference screenshots) */
+.co-pod-metric-surface.pf-v6-c-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow:
+    0 1px 3px rgb(3 3 3 / 0.07),
+    0 4px 18px rgb(3 7 18 / 0.06);
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.co-pod-metric-surface.pf-v6-c-card .pf-v6-c-card__title {
+  padding-block: var(--pf-t--global--spacer--md);
+  padding-inline: var(--pf-t--global--spacer--lg);
+  font-size: var(--pf-t--global--font--size--md);
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+  color: var(--pf-t--global--text--color--regular, #151515);
+}
+
+.co-pod-metric-surface.pf-v6-c-card .pf-v6-c-card__body {
+  padding-block-start: 0;
+  padding-block-end: var(--pf-t--global--spacer--lg);
+  padding-inline: var(--pf-t--global--spacer--lg);
+}
+
+/* Chart: #1976d2 stroke, pale blue fill, #c05717 dashed limit, light grid, plot frame */
+.co-pod-metric-chart__svg {
+  display: block;
+  max-width: 100%;
+  font-family: var(--pf-t--global--font--family--body);
+}
+
+.co-pod-metric-chart__plot-fill {
+  fill: #fff;
+}
+
+.co-pod-metric-chart__plot-frame {
+  stroke: #d2d2d2;
+  stroke-width: 1;
+}
+
+.co-pod-metric-chart__grid {
+  stroke: #ebebeb;
+  stroke-width: 1;
+}
+
+.co-pod-metric-chart__area-fill {
+  fill: rgb(25 118 210 / 0.14);
+}
+
+.co-pod-metrics-chart-grid .co-pod-metric-chart__area-fill {
+  opacity: 0;
+  animation: co-pod-metric-area-in 0.9s ease-out 0.2s forwards;
+}
+
+.co-pod-metrics-chart-grid .co-pod-metric-chart__threshold {
+  opacity: 0;
+  animation: co-pod-metric-threshold-in 0.75s ease-out 0.55s forwards;
+}
+
+.co-pod-metrics-chart-grid .pf-v6-l-grid__item:nth-child(1) .co-pod-metric-surface {
+  animation: co-pod-metric-card-enter 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.co-pod-metrics-chart-grid .pf-v6-l-grid__item:nth-child(2) .co-pod-metric-surface {
+  animation: co-pod-metric-card-enter 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.co-pod-metrics-chart-grid .pf-v6-l-grid__item:nth-child(3) .co-pod-metric-surface {
+  animation: co-pod-metric-card-enter 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.co-pod-metrics-chart-grid .pf-v6-l-grid__item:nth-child(4) .co-pod-metric-surface {
+  animation: co-pod-metric-card-enter 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+@keyframes co-pod-metric-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes co-pod-metric-area-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes co-pod-metric-threshold-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-pod-metrics-chart-grid .co-pod-metric-chart__area-fill,
+  .co-pod-metrics-chart-grid .co-pod-metric-chart__threshold,
+  .co-pod-metrics-chart-grid .pf-v6-l-grid__item .co-pod-metric-surface {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.co-pod-metric-chart__area-line {
+  stroke: #1976d2;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.co-pod-metric-chart__threshold {
+  stroke: #c05717;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.co-pod-metric-chart__x-tick {
+  stroke: #d2d2d2;
+  stroke-width: 1;
+}
+
+.co-pod-metric-chart__axis {
+  fill: #6a6e73;
+  font-size: 12px;
+  font-weight: var(--pf-t--global--font--weight--body);
+}
+
+.co-pod-metric-chart__axis--y {
+  font-size: 11px;
+}
+
+.co-pod-env-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--pf-t--global--border--color--default);
+  border-radius: var(--pf-t--global--border--radius--medium);
+  background: #fff;
+}
+
+.co-pod-env-name {
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: var(--pf-t--global--font--size--sm);
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+}
+
+.co-pod-env-value {
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: var(--pf-t--global--font--size--sm);
+  word-break: break-word;
+}
+
+.co-pod-detail-tab-body--logs .co-pod-detail-section-title {
+  margin-block-end: 0;
+}
+
+.co-pod-logs-pre {
+  margin-block-start: var(--pf-t--global--spacer--md);
+  margin-block-end: 0;
+  padding: var(--pf-t--global--spacer--md);
+  max-height: min(55vh, 28rem);
+  overflow: auto;
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: var(--pf-t--global--font--size--sm);
+  line-height: 1.55;
+  /* Explicit dark panel: PF dark-300 can resolve light in some themes → illegible pale text */
+  background: #1b1d21;
+  color: #f5f5f7;
+  border-radius: var(--pf-t--global--border--radius--medium);
+  border: 1px solid #3c3f42;
+}
