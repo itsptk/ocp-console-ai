@@ -37,7 +37,7 @@ export const LandingPage = () => {
           <p className="co-splash__meta">Created by Peter Kreuser · OpenShift UXD</p>
           <p className="co-splash__date">Last updated: {LAST_UPDATED}</p>
           <p className="co-splash__disclaimer">
-            These designs are exploratory concepts only and are not intended for implementation.
+            These designs are exploratory concepts only. Final designs, interactions and text are TBD.
           </p>
         </div>
 
