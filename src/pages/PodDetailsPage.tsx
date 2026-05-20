@@ -32,6 +32,8 @@ import {
   SyncAltIcon,
 } from '@patternfly/react-icons'
 import { AiErrorIcon, AiTroubleshootIcon } from '../components/AiIcons'
+import { AiFieldPopover } from '../components/AiFieldPopover'
+import { CrashLoopAiDiagnosis } from '../components/CrashLoopAiDiagnosis'
 import { ConsoleProjectToggle } from '../components/ConsoleProjectToggle'
 import { PodEnvironmentTab, PodEventsTab, PodLogsTab, PodMetricsTab } from '../components/PodDetailDemoTabs'
 import { PodYamlViewer } from '../components/PodYamlViewer'
@@ -168,12 +170,12 @@ export const PodDetailsPage = () => {
                       openWithContext({
                         source: 'pod-details-header',
                         title: `Troubleshoot: ${pod.name}`,
-                        summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts.`,
-                        suggestedPrompt: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. What are the most likely causes and how do I fix it?`,
+                        summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. AI diagnosis points to a missing secret reference.`,
+                        suggestedPrompt: `The inline AI diagnosis found a missing secret "db-credentials" in namespace ${pod.namespace}. Can you walk me through creating it and verifying the fix?`,
                       })
                     }
                   >
-                    Troubleshoot with AI
+                    Discuss with Lightspeed
                   </Button>
                 ) : (
                   <Button
@@ -197,40 +199,39 @@ export const PodDetailsPage = () => {
       </div>
 
       {pod.phase === 'CrashLoopBackOff' && (
-        <Alert
-          variant="danger"
-          title={
-            <span className="co-pod-detail-crashloop-alert__title">
-              <AiErrorIcon size="1em" className="co-pod-detail-crashloop-alert__icon" />
-              Pod is in CrashLoopBackOff
-            </span>
-          }
-          className="co-pod-detail-crashloop-alert"
-          actionLinks={
-            <>
-              <AlertActionLink
-                onClick={() =>
-                  openWithContext({
-                    source: 'pod-crashloop-alert',
-                    title: `Troubleshoot: ${pod.name}`,
-                    summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. The container is repeatedly crashing on startup.`,
-                    suggestedPrompt: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. What are the most likely causes and how do I fix it?`,
-                  })
-                }
-              >
-                <Flex gap={{ default: 'gapXs' }} alignItems={{ default: 'alignItemsCenter' }} display={{ default: 'inlineFlex' }}>
-                  <FlexItem><AiTroubleshootIcon size="1em" /></FlexItem>
-                  <FlexItem>Diagnose with AI</FlexItem>
-                </Flex>
-              </AlertActionLink>
-              <AlertActionLink onClick={() => setActiveTab(4)}>View logs</AlertActionLink>
-              <AlertActionLink onClick={() => setActiveTab(5)}>View events</AlertActionLink>
-            </>
-          }
-        >
-          Container has restarted <strong>{pod.restarts} times</strong>. AI has identified likely crash causes in the
-          logs and events below.
-        </Alert>
+        <>
+          <Alert
+            variant="danger"
+            title={
+              <span className="co-pod-detail-crashloop-alert__title">
+                <AiErrorIcon size="1em" className="co-pod-detail-crashloop-alert__icon" />
+                Pod is in CrashLoopBackOff
+              </span>
+            }
+            className="co-pod-detail-crashloop-alert"
+            actionLinks={
+              <>
+                <AlertActionLink onClick={() => setActiveTab(4)}>View logs</AlertActionLink>
+                <AlertActionLink onClick={() => setActiveTab(5)}>View events</AlertActionLink>
+              </>
+            }
+          >
+            Container has restarted <strong>{pod.restarts} times</strong>.
+          </Alert>
+          <CrashLoopAiDiagnosis
+            podName={pod.name}
+            namespace={pod.namespace}
+            restarts={pod.restarts}
+            onDiscuss={() =>
+              openWithContext({
+                source: 'pod-crashloop-inline-diagnosis',
+                title: `Troubleshoot: ${pod.name}`,
+                summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. AI diagnosis points to a missing secret reference.`,
+                suggestedPrompt: `The inline AI diagnosis found a missing secret "db-credentials" in namespace ${pod.namespace}. Can you walk me through creating it and verifying the fix?`,
+              })
+            }
+          />
+        </>
       )}
 
       <Tabs
@@ -276,7 +277,13 @@ export const PodDetailsPage = () => {
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>Labels</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="Labels"
+                      apiPath="Pod › metadata › labels"
+                      description="Key-value pairs attached to the pod for identification and grouping. Labels are used by Services, ReplicaSets, Deployments, and other controllers to select and manage subsets of pods."
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>
                     <Flex
                       justifyContent={{ default: 'justifyContentSpaceBetween' }}
@@ -301,7 +308,21 @@ export const PodDetailsPage = () => {
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>Node selector</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="Node selector"
+                      apiPath="Pod › spec › nodeSelector"
+                      description="A map of key-value pairs that must match a node's labels for the pod to be scheduled on that node. Use node selectors to constrain which nodes the pod can run on."
+                      onLearn={() =>
+                        openWithContext({
+                          source: 'field-popover-nodeselector',
+                          title: 'Node selector',
+                          summary: `Pod ${pod.name} uses nodeSelector: ${detail.nodeSelector}`,
+                          suggestedPrompt: `Explain how nodeSelector works in Kubernetes and when I should use it versus node affinity rules. The pod ${pod.name} is using: ${detail.nodeSelector}`,
+                        })
+                      }
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>
                     <Flex gap={{ default: 'gapSm' }} alignItems={{ default: 'alignItemsCenter' }}>
                       <FlexItem>
@@ -316,7 +337,21 @@ export const PodDetailsPage = () => {
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>Tolerations</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="Tolerations"
+                      apiPath="Pod › spec › tolerations"
+                      description="Tolerations allow the pod to be scheduled onto nodes with matching taints. A toleration 'tolerates' a taint, permitting the scheduler to place the pod on nodes that would otherwise repel it."
+                      onLearn={() =>
+                        openWithContext({
+                          source: 'field-popover-tolerations',
+                          title: 'Tolerations',
+                          summary: `Pod ${pod.name} has ${detail.tolerationsSummary}`,
+                          suggestedPrompt: `Explain how Kubernetes taints and tolerations work, and when I would use them. Pod ${pod.name} has ${detail.tolerationsSummary} — what does that typically mean?`,
+                        })
+                      }
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>
                     <Flex gap={{ default: 'gapSm' }} alignItems={{ default: 'alignItemsCenter' }}>
                       <FlexItem>
@@ -331,7 +366,13 @@ export const PodDetailsPage = () => {
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>Annotations</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="Annotations"
+                      apiPath="Pod › metadata › annotations"
+                      description="Non-identifying metadata attached to the pod as key-value pairs. Unlike labels, annotations are not used for selection. They store arbitrary information for tools, libraries, and operators."
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>
                     <Flex gap={{ default: 'gapSm' }} alignItems={{ default: 'alignItemsCenter' }}>
                       <FlexItem>
@@ -388,11 +429,40 @@ export const PodDetailsPage = () => {
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>Restart policy</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="Restart policy"
+                      apiPath="Pod › spec › restartPolicy"
+                      description="Restart policy for all containers within the pod. One of Always, OnFailure, or Never. In some contexts, only a subset of those values may be permitted."
+                      enumValues={['Always', 'OnFailure', 'Never']}
+                      onLearn={() =>
+                        openWithContext({
+                          source: 'field-popover-restartpolicy',
+                          title: 'Restart policy',
+                          summary: `Pod ${pod.name} restart policy: ${detail.restartPolicy}`,
+                          suggestedPrompt: `Explain the three Kubernetes pod restart policies — Always, OnFailure, and Never — and when I should choose each one. This pod is set to "${detail.restartPolicy}".`,
+                        })
+                      }
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>{detail.restartPolicy}</DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>Active deadline seconds</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="Active deadline seconds"
+                      apiPath="Pod › spec › activeDeadlineSeconds"
+                      description="Optional duration in seconds relative to the pod's start time. If the pod is still active after this period, the system marks it as failed and terminates all running containers. Useful for batch or one-shot workloads."
+                      onLearn={() =>
+                        openWithContext({
+                          source: 'field-popover-activedeadline',
+                          title: 'Active deadline seconds',
+                          summary: `Pod ${pod.name} active deadline: ${detail.activeDeadlineSeconds}`,
+                          suggestedPrompt: `When and why would I set activeDeadlineSeconds on a pod? What happens when the deadline expires, and how does this interact with restart policies?`,
+                        })
+                      }
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>{detail.activeDeadlineSeconds}</DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
@@ -438,7 +508,21 @@ export const PodDetailsPage = () => {
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>PodDisruptionBudget</DescriptionListTerm>
+                  <DescriptionListTerm>
+                    <AiFieldPopover
+                      term="PodDisruptionBudget"
+                      apiPath="PodDisruptionBudget › spec"
+                      description="A PodDisruptionBudget limits how many pods of a replicated application can be voluntarily disrupted at one time. It protects availability during node drains, cluster upgrades, and autoscaling events."
+                      onLearn={() =>
+                        openWithContext({
+                          source: 'field-popover-pdb',
+                          title: 'PodDisruptionBudget',
+                          summary: `Pod ${pod.name} PodDisruptionBudget: ${detail.pdbName}`,
+                          suggestedPrompt: `Explain PodDisruptionBudgets in OpenShift/Kubernetes. When should I create one, how do minAvailable and maxUnavailable differ, and what happens during a node drain if a PDB blocks eviction?`,
+                        })
+                      }
+                    />
+                  </DescriptionListTerm>
                   <DescriptionListDescription>
                     <Flex gap={{ default: 'gapSm' }} alignItems={{ default: 'alignItemsCenter' }}>
                       <FlexItem>
