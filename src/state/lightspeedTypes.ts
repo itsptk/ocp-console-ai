@@ -13,6 +13,8 @@ export type LightspeedLaunchContext = {
   suggestedPrompt?: string
   /** When true, the panel immediately submits suggestedPrompt as the first message on open */
   autoSubmit?: boolean
+  /** Pre-seeded assistant message when opening (e.g. RCA revision flow) */
+  initialAssistantMessage?: string
   /**
    * 'fullscreen' — omnibar / Open button (covers the full console area)
    * 'side'       — in-context actions (right panel; console remains visible behind)

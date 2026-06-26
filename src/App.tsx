@@ -19,6 +19,12 @@ import { NetworkPolicyDetailsPage } from './pages/NetworkPolicyDetailsPage'
 import { LandingPage } from './pages/LandingPage'
 import { AgentAuditLogPage } from './pages/AgentAuditLogPage'
 import { AgentAuditLogDetailsPage } from './pages/AgentAuditLogDetailsPage'
+import { AiInterconnectPlanPage } from './pages/AiInterconnectPlanPage'
+import { AiInterconnectDemoPage } from './pages/AiInterconnectDemoPage'
+import { WalkthroughTourPage } from './pages/WalkthroughTourPage'
+import { AgenticPlansStubPage } from './pages/AgenticPlansStubPage'
+import { TroubleshootingAgenticPlanDetailPage } from './pages/TroubleshootingAgenticPlanDetailPage'
+import { TroubleshootingAgenticPlansPage } from './pages/TroubleshootingAgenticPlansPage'
 /* Load last so Page / PageSection styles do not win the cascade over console overrides */
 import './console-chrome.css'
 
@@ -51,6 +57,9 @@ function App() {
         <Route element={<ConsoleShell />}>
           <Route path="/overview" element={<OverviewPage />} />
           <Route path="/ai-troubleshooting-hub" element={<AiTroubleshootingHubPage />} />
+          <Route path="/ai-interconnect-plan" element={<AiInterconnectPlanPage />} />
+          <Route path="/ai-interconnect-demo" element={<AiInterconnectDemoPage />} />
+          <Route path="/ai-interconnect-demo/tour/:horizon/:step" element={<WalkthroughTourPage />} />
           <Route path="/workloads" element={<Navigate to="/workloads/pods" replace />} />
           <Route path="/workloads/pods/:podName" element={<PodDetailsPage />} />
           <Route path="/workloads/pods" element={<PodsPage />} />
@@ -108,6 +117,13 @@ function App() {
           <Route path="/networking/user-defined-networks/:udnName" element={<UserDefinedNetworkDetailsPage />} />
           <Route path="/topology" element={<TopologyPage />} />
           <Route path="/events" element={<EventsPage />} />
+          <Route path="/agentic-plans/plans" element={<AgenticPlansStubPage title="Plans" />} />
+          <Route path="/agentic-plans/audit-logs" element={<AgenticPlansStubPage title="Audit & logs" />} />
+          <Route path="/observe/troubleshooting-agentic-plans" element={<TroubleshootingAgenticPlansPage />} />
+          <Route
+            path="/observe/troubleshooting-agentic-plans/:planName"
+            element={<TroubleshootingAgenticPlanDetailPage />}
+          />
           <Route path="/administration/agent-audit-log" element={<AgentAuditLogPage />} />
           <Route path="/administration/agent-audit-log/:sessionId" element={<AgentAuditLogDetailsPage />} />
         </Route>

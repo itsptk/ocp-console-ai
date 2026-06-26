@@ -14,6 +14,7 @@ import {
   SelectOption,
   Split,
   SplitItem,
+  Switch,
   TextInput,
   Title,
   Toolbar,
@@ -84,7 +85,12 @@ const sortValue = (entry: AuditEntry, colIdx: number): string => {
 
 const riskOrder: Record<AuditEntry['riskLevel'], number> = { low: 0, medium: 1, high: 2, critical: 3 }
 
-export const AgentAuditLogPage = () => {
+type Props = {
+  showKillSwitch?: boolean
+}
+
+export const AgentAuditLogPage = ({ showKillSwitch }: Props) => {
+  const [aiEnabled, setAiEnabled] = useState(true)
   const [textFilter, setTextFilter] = useState('')
   const [selectedOutcomes, setSelectedOutcomes] = useState<AuditEntry['decisionOutcome'][]>([])
   const [selectedRisks, setSelectedRisks] = useState<AuditEntry['riskLevel'][]>([])
@@ -137,9 +143,24 @@ export const AgentAuditLogPage = () => {
           </Title>
         </SplitItem>
         <SplitItem>
-          <Button variant={ButtonVariant.plain} aria-label="Refresh">
-            <SyncAltIcon />
-          </Button>
+          <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapMd' }}>
+            {showKillSwitch && (
+              <FlexItem>
+                <Switch
+                  id="cluster-ai-kill-switch"
+                  aria-label="Enable or stop all AI activity on the cluster"
+                  isChecked={aiEnabled}
+                  onChange={(_e, checked) => setAiEnabled(checked)}
+                  label={aiEnabled ? 'AI active on cluster' : 'All AI stopped on cluster'}
+                />
+              </FlexItem>
+            )}
+            <FlexItem>
+              <Button variant={ButtonVariant.plain} aria-label="Refresh">
+                <SyncAltIcon />
+              </Button>
+            </FlexItem>
+          </Flex>
         </SplitItem>
       </Split>
 

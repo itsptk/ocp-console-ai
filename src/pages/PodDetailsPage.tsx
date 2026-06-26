@@ -40,6 +40,7 @@ import { PodYamlViewer } from '../components/PodYamlViewer'
 import { buildExamplePodManifestYaml } from '../data/examplePodManifestYaml'
 import { POD_DETAIL_BY_NAME } from '../data/seedPods'
 import { useDemoState } from '../state/demoState'
+import { useLightspeedPrototype } from '../state/lightspeedPrototypeContext'
 import { useRegisterPageContext } from '../state/useLightspeedPageContext'
 import { useLightspeedUi } from '../state/useLightspeedUi'
 import type { Pod, PodDetailFields } from '../types'
@@ -87,6 +88,7 @@ export const PodDetailsPage = () => {
   const podName = useMemo(() => decodeURIComponent(podNameParam), [podNameParam])
   const { pods, events } = useDemoState()
   const { openWithContext } = useLightspeedUi()
+  const { inlineAiEnabled } = useLightspeedPrototype()
   useRegisterPageContext({
     source: 'pod-details-page',
     title: `Pod: ${podName}`,
@@ -162,36 +164,38 @@ export const PodDetailsPage = () => {
                 </Button>
               </FlexItem>
               <FlexItem>
-                {pod.phase === 'CrashLoopBackOff' ? (
-                  <Button
-                    variant={ButtonVariant.secondary}
-                    icon={<AiTroubleshootIcon size="1em" />}
-                    onClick={() =>
-                      openWithContext({
-                        source: 'pod-details-header',
-                        title: `Troubleshoot: ${pod.name}`,
-                        summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. AI diagnosis points to a missing secret reference.`,
-                        suggestedPrompt: `The inline AI diagnosis found a missing secret "db-credentials" in namespace ${pod.namespace}. Can you walk me through creating it and verifying the fix?`,
-                      })
-                    }
-                  >
-                    Discuss with Lightspeed
-                  </Button>
-                ) : (
-                  <Button
-                    variant={ButtonVariant.secondary}
-                    onClick={() =>
-                      openWithContext({
-                        source: 'pod-details-header',
-                        title: `Pod: ${pod.name}`,
-                        summary: `Namespace ${pod.namespace} · Phase ${pod.phase}. Mock console only — no live cluster data.`,
-                        suggestedPrompt: `Explain the health, events, and logs I should check for pod ${pod.name} in namespace ${pod.namespace}.`,
-                      })
-                    }
-                  >
-                    Ask Lightspeed
-                  </Button>
-                )}
+                {inlineAiEnabled ? (
+                  pod.phase === 'CrashLoopBackOff' ? (
+                    <Button
+                      variant={ButtonVariant.secondary}
+                      icon={<AiTroubleshootIcon size="1em" />}
+                      onClick={() =>
+                        openWithContext({
+                          source: 'pod-details-header',
+                          title: `Troubleshoot: ${pod.name}`,
+                          summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. AI diagnosis points to a missing secret reference.`,
+                          suggestedPrompt: `The inline AI diagnosis found a missing secret "db-credentials" in namespace ${pod.namespace}. Can you walk me through creating it and verifying the fix?`,
+                        })
+                      }
+                    >
+                      Discuss with Lightspeed
+                    </Button>
+                  ) : (
+                    <Button
+                      variant={ButtonVariant.secondary}
+                      onClick={() =>
+                        openWithContext({
+                          source: 'pod-details-header',
+                          title: `Pod: ${pod.name}`,
+                          summary: `Namespace ${pod.namespace} · Phase ${pod.phase}. Mock console only — no live cluster data.`,
+                          suggestedPrompt: `Explain the health, events, and logs I should check for pod ${pod.name} in namespace ${pod.namespace}.`,
+                        })
+                      }
+                    >
+                      Ask Lightspeed
+                    </Button>
+                  )
+                ) : null}
               </FlexItem>
             </Flex>
           </SplitItem>
@@ -218,19 +222,21 @@ export const PodDetailsPage = () => {
           >
             Container has restarted <strong>{pod.restarts} times</strong>.
           </Alert>
-          <CrashLoopAiDiagnosis
-            podName={pod.name}
-            namespace={pod.namespace}
-            restarts={pod.restarts}
-            onDiscuss={() =>
-              openWithContext({
-                source: 'pod-crashloop-inline-diagnosis',
-                title: `Troubleshoot: ${pod.name}`,
-                summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. AI diagnosis points to a missing secret reference.`,
-                suggestedPrompt: `The inline AI diagnosis found a missing secret "db-credentials" in namespace ${pod.namespace}. Can you walk me through creating it and verifying the fix?`,
-              })
-            }
-          />
+          {inlineAiEnabled ? (
+            <CrashLoopAiDiagnosis
+              podName={pod.name}
+              namespace={pod.namespace}
+              restarts={pod.restarts}
+              onDiscuss={() =>
+                openWithContext({
+                  source: 'pod-crashloop-inline-diagnosis',
+                  title: `Troubleshoot: ${pod.name}`,
+                  summary: `Pod ${pod.name} in namespace ${pod.namespace} is in CrashLoopBackOff with ${pod.restarts} restarts. AI diagnosis points to a missing secret reference.`,
+                  suggestedPrompt: `The inline AI diagnosis found a missing secret "db-credentials" in namespace ${pod.namespace}. Can you walk me through creating it and verifying the fix?`,
+                })
+              }
+            />
+          ) : null}
         </>
       )}
 
@@ -313,13 +319,16 @@ export const PodDetailsPage = () => {
                       term="Node selector"
                       apiPath="Pod › spec › nodeSelector"
                       description="A map of key-value pairs that must match a node's labels for the pod to be scheduled on that node. Use node selectors to constrain which nodes the pod can run on."
-                      onLearn={() =>
-                        openWithContext({
-                          source: 'field-popover-nodeselector',
-                          title: 'Node selector',
-                          summary: `Pod ${pod.name} uses nodeSelector: ${detail.nodeSelector}`,
-                          suggestedPrompt: `Explain how nodeSelector works in Kubernetes and when I should use it versus node affinity rules. The pod ${pod.name} is using: ${detail.nodeSelector}`,
-                        })
+                      onLearn={
+                        inlineAiEnabled
+                          ? () =>
+                              openWithContext({
+                                source: 'field-popover-nodeselector',
+                                title: 'Node selector',
+                                summary: `Pod ${pod.name} uses nodeSelector: ${detail.nodeSelector}`,
+                                suggestedPrompt: `Explain how nodeSelector works in Kubernetes and when I should use it versus node affinity rules. The pod ${pod.name} is using: ${detail.nodeSelector}`,
+                              })
+                          : undefined
                       }
                     />
                   </DescriptionListTerm>
@@ -342,13 +351,16 @@ export const PodDetailsPage = () => {
                       term="Tolerations"
                       apiPath="Pod › spec › tolerations"
                       description="Tolerations allow the pod to be scheduled onto nodes with matching taints. A toleration 'tolerates' a taint, permitting the scheduler to place the pod on nodes that would otherwise repel it."
-                      onLearn={() =>
-                        openWithContext({
-                          source: 'field-popover-tolerations',
-                          title: 'Tolerations',
-                          summary: `Pod ${pod.name} has ${detail.tolerationsSummary}`,
-                          suggestedPrompt: `Explain how Kubernetes taints and tolerations work, and when I would use them. Pod ${pod.name} has ${detail.tolerationsSummary} — what does that typically mean?`,
-                        })
+                      onLearn={
+                        inlineAiEnabled
+                          ? () =>
+                              openWithContext({
+                                source: 'field-popover-tolerations',
+                                title: 'Tolerations',
+                                summary: `Pod ${pod.name} has ${detail.tolerationsSummary}`,
+                                suggestedPrompt: `Explain how Kubernetes taints and tolerations work, and when I would use them. Pod ${pod.name} has ${detail.tolerationsSummary} — what does that typically mean?`,
+                              })
+                          : undefined
                       }
                     />
                   </DescriptionListTerm>
@@ -435,13 +447,16 @@ export const PodDetailsPage = () => {
                       apiPath="Pod › spec › restartPolicy"
                       description="Restart policy for all containers within the pod. One of Always, OnFailure, or Never. In some contexts, only a subset of those values may be permitted."
                       enumValues={['Always', 'OnFailure', 'Never']}
-                      onLearn={() =>
-                        openWithContext({
-                          source: 'field-popover-restartpolicy',
-                          title: 'Restart policy',
-                          summary: `Pod ${pod.name} restart policy: ${detail.restartPolicy}`,
-                          suggestedPrompt: `Explain the three Kubernetes pod restart policies — Always, OnFailure, and Never — and when I should choose each one. This pod is set to "${detail.restartPolicy}".`,
-                        })
+                      onLearn={
+                        inlineAiEnabled
+                          ? () =>
+                              openWithContext({
+                                source: 'field-popover-restartpolicy',
+                                title: 'Restart policy',
+                                summary: `Pod ${pod.name} restart policy: ${detail.restartPolicy}`,
+                                suggestedPrompt: `Explain the three Kubernetes pod restart policies — Always, OnFailure, and Never — and when I should choose each one. This pod is set to "${detail.restartPolicy}".`,
+                              })
+                          : undefined
                       }
                     />
                   </DescriptionListTerm>
@@ -453,13 +468,16 @@ export const PodDetailsPage = () => {
                       term="Active deadline seconds"
                       apiPath="Pod › spec › activeDeadlineSeconds"
                       description="Optional duration in seconds relative to the pod's start time. If the pod is still active after this period, the system marks it as failed and terminates all running containers. Useful for batch or one-shot workloads."
-                      onLearn={() =>
-                        openWithContext({
-                          source: 'field-popover-activedeadline',
-                          title: 'Active deadline seconds',
-                          summary: `Pod ${pod.name} active deadline: ${detail.activeDeadlineSeconds}`,
-                          suggestedPrompt: `When and why would I set activeDeadlineSeconds on a pod? What happens when the deadline expires, and how does this interact with restart policies?`,
-                        })
+                      onLearn={
+                        inlineAiEnabled
+                          ? () =>
+                              openWithContext({
+                                source: 'field-popover-activedeadline',
+                                title: 'Active deadline seconds',
+                                summary: `Pod ${pod.name} active deadline: ${detail.activeDeadlineSeconds}`,
+                                suggestedPrompt: `When and why would I set activeDeadlineSeconds on a pod? What happens when the deadline expires, and how does this interact with restart policies?`,
+                              })
+                          : undefined
                       }
                     />
                   </DescriptionListTerm>
@@ -513,13 +531,16 @@ export const PodDetailsPage = () => {
                       term="PodDisruptionBudget"
                       apiPath="PodDisruptionBudget › spec"
                       description="A PodDisruptionBudget limits how many pods of a replicated application can be voluntarily disrupted at one time. It protects availability during node drains, cluster upgrades, and autoscaling events."
-                      onLearn={() =>
-                        openWithContext({
-                          source: 'field-popover-pdb',
-                          title: 'PodDisruptionBudget',
-                          summary: `Pod ${pod.name} PodDisruptionBudget: ${detail.pdbName}`,
-                          suggestedPrompt: `Explain PodDisruptionBudgets in OpenShift/Kubernetes. When should I create one, how do minAvailable and maxUnavailable differ, and what happens during a node drain if a PDB blocks eviction?`,
-                        })
+                      onLearn={
+                        inlineAiEnabled
+                          ? () =>
+                              openWithContext({
+                                source: 'field-popover-pdb',
+                                title: 'PodDisruptionBudget',
+                                summary: `Pod ${pod.name} PodDisruptionBudget: ${detail.pdbName}`,
+                                suggestedPrompt: `Explain PodDisruptionBudgets in OpenShift/Kubernetes. When should I create one, how do minAvailable and maxUnavailable differ, and what happens during a node drain if a PDB blocks eviction?`,
+                              })
+                          : undefined
                       }
                     />
                   </DescriptionListTerm>

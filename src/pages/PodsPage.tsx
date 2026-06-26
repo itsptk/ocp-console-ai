@@ -32,6 +32,7 @@ import {
 import { AiTroubleshootIcon } from '../components/AiIcons'
 import { ConsoleProjectToggle } from '../components/ConsoleProjectToggle'
 import { useDemoState } from '../state/demoState'
+import { useLightspeedPrototype } from '../state/lightspeedPrototypeContext'
 import { useLightspeedUi } from '../state/useLightspeedUi'
 import type { Pod, PodPhase } from '../types'
 
@@ -75,6 +76,7 @@ const comparePods = (a: Pod, b: Pod, columnIndex: number, direction: 'asc' | 'de
 export const PodsPage = () => {
   const { pods } = useDemoState()
   const { openWithContext } = useLightspeedUi()
+  const { inlineAiEnabled } = useLightspeedPrototype()
   const navigate = useNavigate()
   const [statusFilterOpen, setStatusFilterOpen] = useState(false)
   const [statusQuery, setStatusQuery] = useState('')
@@ -290,7 +292,7 @@ export const PodsPage = () => {
                   </Flex>
                 </Td>
                 <Td dataLabel="Actions" isActionCell>
-                  {pod.phase === 'CrashLoopBackOff' ? (
+                  {pod.phase === 'CrashLoopBackOff' && inlineAiEnabled ? (
                     <Flex gap={{ default: 'gapSm' }} alignItems={{ default: 'alignItemsCenter' }} flexWrap={{ default: 'nowrap' }}>
                       <FlexItem>
                         <Button
