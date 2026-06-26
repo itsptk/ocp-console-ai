@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 const titles: Record<string, string> = {
-  '/': 'Red Hat OpenShift Console – Applied AI explorations',
+  '/': 'Red Hat OpenShift Lightspeed – Chat access points and layout explorations',
   '/overview': 'Overview · Cluster · Red Hat OpenShift',
   '/ai-troubleshooting-hub': 'AI Troubleshooting Hub · Home · Red Hat OpenShift',
   '/ai-interconnect-plan': 'AI Interconnect Plan · Red Hat OpenShift',
@@ -67,7 +67,7 @@ export function DocumentTitle() {
       document.title = `${name} · Troubleshooting plans · Observe · Red Hat OpenShift`
       return
     }
-    document.title = titles[pathname] ?? 'Red Hat OpenShift Console – Applied AI explorations'
+    document.title = titles[pathname] ?? 'Red Hat OpenShift Lightspeed – Chat access points and layout explorations'
   }, [pathname])
 
   return null
