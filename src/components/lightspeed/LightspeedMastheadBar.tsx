@@ -4,11 +4,11 @@ import { useLightspeedPrototype } from '../../state/lightspeedPrototypeContext'
 import { useCurrentPageContext } from '../../state/useLightspeedPageContext'
 import { useLightspeedUi } from '../../state/useLightspeedUi'
 import { LightspeedEntryPopover } from './LightspeedEntryPopover'
-import { LightspeedMark } from './LightspeedMark'
+import { LightspeedAssistantAvatar } from './LightspeedAssistantAvatar'
 
 /** Masthead omnibox + context pill + Open button. */
 export const LightspeedMastheadBar = () => {
-  const { installState, chatEnabled } = useLightspeedPrototype()
+  const { installState, chatEnabled, assistantAvatar } = useLightspeedPrototype()
   const { open, openWithContext } = useLightspeedUi()
   const pageCtx = useCurrentPageContext()
 
@@ -20,6 +20,7 @@ export const LightspeedMastheadBar = () => {
 
   const pillActive = pageCtx !== null && dismissedSource !== pageCtx.source
   const isNotConfigured = installState === 'not-configured'
+  const barIconSize = assistantAvatar === 'product-mark' ? 18 : 16
 
   const launchWithText = (text: string) => {
     if (!text.trim() || isNotConfigured) return
@@ -66,7 +67,7 @@ export const LightspeedMastheadBar = () => {
       <div className="co-ls-masthead-bar-wrap">
         <div className="co-ls-masthead-bar co-ls-masthead-bar--disabled" aria-disabled="true">
           <span className="co-ls-masthead-bar__icon" aria-hidden>
-            <LightspeedMark size={18} />
+            <LightspeedAssistantAvatar size={barIconSize} />
           </span>
           <span className="co-ls-masthead-bar__disabled-text">OpenShift Lightspeed is not configured</span>
         </div>
@@ -82,7 +83,7 @@ export const LightspeedMastheadBar = () => {
       <div className="co-ls-masthead-bar-wrap" ref={wrapRef}>
         <div className="co-ls-masthead-bar">
           <span className="co-ls-masthead-bar__icon" aria-hidden>
-            <LightspeedMark size={18} />
+            <LightspeedAssistantAvatar size={barIconSize} />
           </span>
           <input
             ref={inputRef}

@@ -31,8 +31,8 @@ const installOptions: { id: LightspeedInstallState; label: string }[] = [
 ]
 
 const avatarOptions: { id: LightspeedAssistantAvatarVariant; label: string }[] = [
-  { id: 'product-mark', label: 'Product mark' },
   { id: 'robot', label: 'Robot' },
+  { id: 'product-mark', label: 'Product mark' },
 ]
 
 export const PrototypeControls = () => {

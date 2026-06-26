@@ -53,7 +53,7 @@ export const LightspeedPrototypeProvider = ({ children }: PropsWithChildren) => 
     saved.panelLayout ?? 'side-panel',
   )
   const [assistantAvatar, setAssistantAvatarState] = useState<LightspeedAssistantAvatarVariant>(
-    saved.assistantAvatar ?? 'product-mark',
+    saved.assistantAvatar ?? 'robot',
   )
 
   useEffect(() => {

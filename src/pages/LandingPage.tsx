@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import './landing-page.css'
 
-const JIRA_URL = 'https://redhat.atlassian.net/browse/HPUX-1453'
-const LAST_UPDATED = 'June 9, 2026'
+const JIRA_URL = 'https://redhat.atlassian.net/browse/HPUX-1603'
+const LAST_UPDATED = 'June 26, 2026'
 
 export const LandingPage = () => {
   return (
@@ -15,20 +15,16 @@ export const LandingPage = () => {
         />
 
         <div className="co-splash__heading-block">
-          <h1 className="co-splash__title">
-            Red Hat OpenShift Console
-            <br />
-            Applied AI explorations
-          </h1>
+          <h1 className="co-splash__title">Red Hat OpenShift Lightspeed</h1>
           <div className="co-splash__subtitle-row">
-            <span className="co-splash__subtitle">Prototype console</span>
+            <span className="co-splash__subtitle">Chat access points and layout explorations</span>
             <a
               href={JIRA_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="co-splash__ticket"
             >
-              (HPUX-1453)
+              (HPUX-1603)
             </a>
           </div>
         </div>
@@ -43,7 +39,7 @@ export const LandingPage = () => {
 
         <div className="co-splash__actions">
           <Link to="/overview" className="co-splash__btn co-splash__btn--primary">
-            Enter console
+            View explorations
           </Link>
         </div>
       </div>
