@@ -1,35 +1,35 @@
-import {
-  Alert,
-  Button,
-  ButtonVariant,
-  Flex,
-  FlexItem,
-  TextArea,
-  Title,
-} from '@patternfly/react-core'
+import { Button, ButtonVariant } from '@patternfly/react-core'
 import {
   CaretDownIcon,
+  CloneIcon,
+  CommentIcon,
   CompressAltIcon,
   ExpandAltIcon,
+  ExternalLinkAltIcon,
+  InfoCircleIcon,
   OutlinedPaperPlaneIcon,
   PlusIcon,
   TimesIcon,
+  TrashIcon,
 } from '@patternfly/react-icons'
-import type { LightspeedDisplayMode, LightspeedLaunchContext } from '../../state/lightspeedTypes'
-import { LightspeedMark } from './LightspeedMark'
-
-export type LightspeedChatMessage = {
-  id: string
-  role: 'user' | 'assistant'
-  text: string
-}
+import {
+  LIGHTSPEED_IMPORTANT_NOTICE,
+  LIGHTSPEED_NOT_CONFIGURED_MESSAGE,
+  LIGHTSPEED_WELCOME_TEXT,
+} from '../../constants/lightspeedEntryContent'
+import type { LightspeedInstallState, LightspeedPanelLayout } from '../../state/lightspeedPrototypeTypes'
+import type { LightspeedDisplayMode } from '../../state/lightspeedTypes'
+import { LightspeedAssistantAvatar } from './LightspeedAssistantAvatar'
+import { LightspeedChatMessageView } from './LightspeedChatMessageView'
+import type { LightspeedChatMessage } from './lightspeedChatTypes'
 
 type Props = {
   displayMode: LightspeedDisplayMode
+  installState: LightspeedInstallState
+  sidePanelLayout: LightspeedPanelLayout
   onToggleDisplayMode: () => void
   onClose: () => void
-  activeContext: LightspeedLaunchContext | null
-  onDismissContext: () => void
+  onClearChat: () => void
   messages: LightspeedChatMessage[]
   isTyping: boolean
   draft: string
@@ -39,10 +39,11 @@ type Props = {
 
 export const LightspeedPanel = ({
   displayMode,
+  installState,
+  sidePanelLayout,
   onToggleDisplayMode,
   onClose,
-  activeContext,
-  onDismissContext,
+  onClearChat,
   messages,
   isTyping,
   draft,
@@ -50,21 +51,51 @@ export const LightspeedPanel = ({
   onSend,
 }: Props) => {
   const isFullscreen = displayMode === 'fullscreen'
+  const isNotConfigured = installState === 'not-configured'
+  const hasConversation = messages.length > 0 || isTyping
+
+  const panelClass = [
+    'co-ls-panel',
+    `co-ls-panel--${displayMode}`,
+    displayMode === 'side' ? `co-ls-panel--${sidePanelLayout}` : '',
+    hasConversation ? 'co-ls-panel--conversation' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const copyConversation = async () => {
+    const lines = messages.map((m) => `${m.role === 'user' ? 'You' : 'OpenShift Lightspeed'}: ${m.text}`)
+    try {
+      await navigator.clipboard.writeText(lines.join('\n\n'))
+    } catch {
+      /* prototype */
+    }
+  }
 
   return (
     <div
-      className={`co-ls-panel co-ls-panel--${displayMode}`}
+      className={panelClass}
       role="dialog"
       aria-label="Red Hat OpenShift Lightspeed"
       aria-modal={isFullscreen}
     >
       <div className="co-ls-panel__header">
         <div className="co-ls-panel__header-title">
-          <LightspeedMark size={28} />
+          <LightspeedAssistantAvatar size={28} className="co-ls-panel__header-mark" />
           <span className="co-ls-panel__header-text">Red Hat OpenShift Lightspeed</span>
         </div>
-        <Flex gap={{ default: 'gapNone' }} alignItems={{ default: 'alignItemsCenter' }}>
-          <FlexItem>
+        <div className="co-ls-panel__header-actions">
+          {!isNotConfigured && hasConversation ? (
+            <>
+              <Button variant={ButtonVariant.plain} aria-label="Clear chat" onClick={onClearChat}>
+                <TrashIcon />
+              </Button>
+              <Button variant={ButtonVariant.plain} aria-label="Copy conversation" onClick={copyConversation}>
+                <CloneIcon />
+              </Button>
+            </>
+          ) : null}
+          {!isNotConfigured ? (
             <Button
               variant={ButtonVariant.plain}
               aria-label={isFullscreen ? 'Switch to side panel' : 'Switch to full screen'}
@@ -72,74 +103,69 @@ export const LightspeedPanel = ({
             >
               {isFullscreen ? <CompressAltIcon /> : <ExpandAltIcon />}
             </Button>
-          </FlexItem>
-          <FlexItem>
-            <Button variant={ButtonVariant.plain} aria-label="Close" onClick={onClose}>
-              <TimesIcon />
-            </Button>
-          </FlexItem>
-        </Flex>
+          ) : null}
+          <Button variant={ButtonVariant.plain} aria-label="Close" onClick={onClose}>
+            <TimesIcon />
+          </Button>
+        </div>
       </div>
 
       <div className="co-ls-panel__scroll">
-        <div className="co-ls-panel__intro">
-          <LightspeedMark size={40} className="co-ls-panel__intro-mark" />
-          <p className="co-ls-panel__intro-text">
-            Explore deeper insights, engage in meaningful discussions, and unlock new possibilities with Red Hat OpenShift
-            Lightspeed. Answers are provided by generative AI technology; use appropriate caution when following recommendations.
-          </p>
-        </div>
-
-        <Alert variant="info" isInline title="Important">
-          This is a static demo. No data is sent to a model. Do not enter secrets. In a real cluster, follow your
-          organization&apos;s policies for AI-assisted operations.
-        </Alert>
-
-        {messages.length > 0 || isTyping ? (
-          <div className="co-ls-messages">
-            <Title headingLevel="h3" size="md">
-              Chat (demo)
-            </Title>
-            {messages.map((m) => (
-              <div key={m.id} className={`co-ls-msg co-ls-msg--${m.role}`}>
-                {m.text}
+        {isNotConfigured ? (
+          <div className="co-ls-panel__important" role="note">
+            <div className="co-ls-panel__important-title">
+              <InfoCircleIcon aria-hidden />
+              <span>OpenShift Lightspeed is not configured</span>
+            </div>
+            <p className="co-ls-panel__important-text">{LIGHTSPEED_NOT_CONFIGURED_MESSAGE}</p>
+          </div>
+        ) : (
+          <>
+            <div className="co-ls-panel__welcome">
+              <LightspeedAssistantAvatar size={48} className="co-ls-panel__welcome-mark" />
+              <p className="co-ls-panel__welcome-text">{LIGHTSPEED_WELCOME_TEXT}</p>
+            </div>
+            <div className="co-ls-panel__important" role="note">
+              <div className="co-ls-panel__important-title">
+                <InfoCircleIcon aria-hidden />
+                <span>Important</span>
               </div>
-            ))}
-            {isTyping ? <div className="co-ls-typing">Lightspeed is typing…</div> : null}
-          </div>
-        ) : null}
+              <p className="co-ls-panel__important-text">{LIGHTSPEED_IMPORTANT_NOTICE}</p>
+            </div>
 
-        {activeContext ? (
-          <div className="co-ls-context-strip">
-            <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }} alignItems={{ default: 'alignItemsFlexStart' }}>
-              <FlexItem flex={{ default: 'flex_1' }}>
-                <div className="co-ls-context-strip__title">{activeContext.title}</div>
-                {activeContext.summary ? <div className="co-ls-context-strip__summary">{activeContext.summary}</div> : null}
-              </FlexItem>
-              <FlexItem>
-                <Button variant={ButtonVariant.plain} aria-label="Dismiss context" onClick={onDismissContext}>
-                  <TimesIcon />
-                </Button>
-              </FlexItem>
-            </Flex>
-          </div>
-        ) : null}
+            {hasConversation ? (
+              <div className="co-ls-thread">
+                {messages.map((message) => (
+                  <LightspeedChatMessageView key={message.id} message={message} />
+                ))}
+                {isTyping ? (
+                  <article className="co-ls-msg co-ls-msg--assistant">
+                    <div className="co-ls-msg__meta">
+                      <LightspeedAssistantAvatar size={24} className="co-ls-msg__avatar co-ls-msg__avatar--assistant" />
+                      <span className="co-ls-msg__sender">OpenShift Lightspeed</span>
+                      <span className="co-ls-msg__ai-badge">AI</span>
+                    </div>
+                    <p className="co-ls-msg__typing" aria-live="polite">
+                      Lightspeed is typing…
+                    </p>
+                  </article>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
 
-      <div className="co-ls-panel__footer">
-        <div className="co-ls-composer-row">
-          <Button variant={ButtonVariant.control} aria-label="Add" icon={<PlusIcon />} />
-          <Button variant={ButtonVariant.control} icon={<CaretDownIcon />} iconPosition="end">
-            Ask
-          </Button>
-          <div className="co-ls-composer-grow">
-            <TextArea
+      {!isNotConfigured ? (
+        <div className="co-ls-panel__footer">
+          <div className="co-ls-composer">
+            <textarea
+              className="co-ls-composer__input"
               aria-label="Ask a question"
-              placeholder="Ask a question…"
-              rows={2}
-              resizeOrientation="vertical"
+              placeholder="Ask a question..."
+              rows={3}
               value={draft}
-              onChange={(_e, v) => onDraftChange(v)}
+              onChange={(e) => onDraftChange(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault()
@@ -147,20 +173,45 @@ export const LightspeedPanel = ({
                 }
               }}
             />
+            <div className="co-ls-composer__toolbar">
+              <button type="button" className="co-ls-composer__icon-btn" aria-label="Add attachment">
+                <PlusIcon aria-hidden />
+              </button>
+              <button type="button" className="co-ls-composer__mode" aria-haspopup="listbox">
+                <CommentIcon aria-hidden />
+                <span>Ask</span>
+                <CaretDownIcon aria-hidden />
+              </button>
+              <div className="co-ls-composer__spacer" />
+              <button
+                type="button"
+                className="co-ls-composer__send"
+                aria-label="Send message"
+                disabled={!draft.trim() || isTyping}
+                onClick={onSend}
+              >
+                <OutlinedPaperPlaneIcon aria-hidden />
+              </button>
+            </div>
           </div>
-          <Button
-            variant={ButtonVariant.control}
-            aria-label="Send"
-            isDisabled={!draft.trim() || isTyping}
-            icon={<OutlinedPaperPlaneIcon />}
-            onClick={onSend}
-          />
+          <p className="co-ls-disclaimer">Always review AI generated content prior to use.</p>
+          <p className="co-ls-disclaimer co-ls-disclaimer--secondary">
+            For questions or feedback about OpenShift Lightspeed,{' '}
+            <a
+              href="mailto:openshift-lightspeed-feedback@redhat.com"
+              className="co-ls-disclaimer__link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              email the Red Hat team
+              <ExternalLinkAltIcon aria-hidden />
+            </a>
+            .
+          </p>
         </div>
-        <p className="co-ls-disclaimer">
-          Always review AI generated content prior to use. For questions or feedback about OpenShift Lightspeed, contact your Red
-          Hat team.
-        </p>
-      </div>
+      ) : null}
     </div>
   )
 }
+
+export type { LightspeedChatMessage } from './lightspeedChatTypes'

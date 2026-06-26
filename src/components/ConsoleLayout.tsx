@@ -35,7 +35,10 @@ import {
   PlusCircleIcon,
 } from '@patternfly/react-icons'
 import { LightspeedMastheadBar } from './lightspeed/LightspeedMastheadBar'
+import { LightspeedMastheadIcon } from './lightspeed/LightspeedMastheadIcon'
 import { LightspeedOverlay } from './lightspeed/LightspeedOverlay'
+import { PrototypeControls } from './PrototypeControls'
+import { useLightspeedPrototype } from '../state/lightspeedPrototypeContext'
 
 const mastheadDisplay = {
   default: 'inline' as const,
@@ -48,6 +51,8 @@ const mastheadDisplay = {
 
 export const ConsoleLayout = ({ children }: PropsWithChildren) => {
   const location = useLocation()
+  const { showMastheadAccess, accessPointVariant, installState } = useLightspeedPrototype()
+  const showAgenticPlansNav = installState !== 'not-installed'
 
   const header = (
     <Masthead display={mastheadDisplay} id="page-main-header">
@@ -74,16 +79,25 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
       <MastheadContent>
         <Toolbar id="masthead-toolbar" isFullHeight isStatic ouiaId="masthead-toolbar">
           <ToolbarContent>
-            <ToolbarGroup align={{ default: 'alignCenter' }} style={{ flex: 1 }}>
-              <ToolbarItem style={{ width: '100%' }}>
-                <LightspeedMastheadBar />
-              </ToolbarItem>
-            </ToolbarGroup>
+            {showMastheadAccess && accessPointVariant === 'omnibar' ? (
+              <ToolbarGroup align={{ default: 'alignCenter' }} style={{ flex: 1 }}>
+                <ToolbarItem style={{ width: '100%' }}>
+                  <LightspeedMastheadBar />
+                </ToolbarItem>
+              </ToolbarGroup>
+            ) : (
+              <ToolbarGroup align={{ default: 'alignCenter' }} style={{ flex: 1 }} />
+            )}
             <ToolbarGroup
               variant="action-group-plain"
               align={{ default: 'alignEnd' }}
               gap={{ default: 'gapNone', md: 'gapMd' }}
             >
+              {showMastheadAccess && accessPointVariant === 'icon-tray' ? (
+                <ToolbarItem>
+                  <LightspeedMastheadIcon />
+                </ToolbarItem>
+              ) : null}
               <ToolbarItem>
                 <MenuToggle
                   variant="plain"
@@ -152,16 +166,12 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
               groupId="home"
               isExpanded={
                 location.pathname === '/overview' ||
-                location.pathname === '/events' ||
-                location.pathname === '/ai-troubleshooting-hub'
+                location.pathname === '/events'
               }
             >
               <NavList>
                 <NavItem itemId="overview" isActive={location.pathname === '/overview'}>
                   <Link to="/overview">Overview</Link>
-                </NavItem>
-                <NavItem itemId="ai-troubleshooting-hub" isActive={location.pathname === '/ai-troubleshooting-hub'}>
-                  <Link to="/ai-troubleshooting-hub">AI Troubleshooting Hub</Link>
                 </NavItem>
                 <NavItem itemId="projects">
                   <Link to="/overview">Projects</Link>
@@ -177,6 +187,23 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
                 </NavItem>
               </NavList>
             </NavExpandable>
+
+            {showAgenticPlansNav ? (
+              <NavExpandable
+                title="Agentic Plans"
+                groupId="agentic-plans"
+                isExpanded={location.pathname.startsWith('/agentic-plans')}
+              >
+                <NavList>
+                  <NavItem itemId="agentic-plans-list" isActive={location.pathname === '/agentic-plans/plans'}>
+                    <Link to="/agentic-plans/plans">Plans</Link>
+                  </NavItem>
+                  <NavItem itemId="agentic-plans-audit" isActive={location.pathname === '/agentic-plans/audit-logs'}>
+                    <Link to="/agentic-plans/audit-logs">Audit & logs</Link>
+                  </NavItem>
+                </NavList>
+              </NavExpandable>
+            ) : null}
 
             <NavExpandable title="Favorites" groupId="favorites">
               <NavList />
@@ -269,9 +296,22 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
             <NavExpandable title="Builds" groupId="builds">
               <NavList />
             </NavExpandable>
-            <NavExpandable title="Observe" groupId="observe">
-              <NavList />
-            </NavExpandable>
+            {showAgenticPlansNav ? (
+              <NavExpandable
+                title="Observe"
+                groupId="observe"
+                isExpanded={location.pathname.startsWith('/observe/troubleshooting-agentic-plans')}
+              >
+                <NavList>
+                  <NavItem
+                    itemId="observe-ts-plans"
+                    isActive={location.pathname.startsWith('/observe/troubleshooting-agentic-plans')}
+                  >
+                    <Link to="/observe/troubleshooting-agentic-plans">Troubleshooting Agentic Plans</Link>
+                  </NavItem>
+                </NavList>
+              </NavExpandable>
+            ) : null}
             <NavExpandable title="Compute" groupId="compute">
               <NavList>
                 <NavItem itemId="topo" isActive={location.pathname === '/topology'}>
@@ -314,6 +354,7 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
         </PageSection>
       </Page>
       <LightspeedOverlay />
+      <PrototypeControls />
     </>
   )
 }

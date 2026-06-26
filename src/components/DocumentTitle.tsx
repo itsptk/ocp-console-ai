@@ -5,6 +5,8 @@ const titles: Record<string, string> = {
   '/': 'Red Hat OpenShift Console – Applied AI explorations',
   '/overview': 'Overview · Cluster · Red Hat OpenShift',
   '/ai-troubleshooting-hub': 'AI Troubleshooting Hub · Home · Red Hat OpenShift',
+  '/ai-interconnect-plan': 'AI Interconnect Plan · Red Hat OpenShift',
+  '/ai-interconnect-demo': 'AI Interconnect Demo · Red Hat OpenShift',
   '/workloads/pods': 'Pods · Workloads · Red Hat OpenShift',
   '/workloads/secrets': 'Secrets · Workloads · Red Hat OpenShift',
   '/workloads/deployments': 'Deployments · Workloads · Red Hat OpenShift',
@@ -24,6 +26,10 @@ const titles: Record<string, string> = {
   '/networking/user-defined-networks': 'UserDefinedNetworks · Networking · Red Hat OpenShift',
   '/topology': 'Topology · Red Hat OpenShift',
   '/events': 'Events · Red Hat OpenShift',
+  '/agentic-plans/plans': 'Plans · Agentic Plans · Red Hat OpenShift',
+  '/agentic-plans/audit-logs': 'Audit & logs · Agentic Plans · Red Hat OpenShift',
+  '/observe/troubleshooting-agentic-plans':
+    'Troubleshooting plans · Observe · Red Hat OpenShift',
   '/administration/agent-audit-log': 'Agent Audit Log · Administration · Red Hat OpenShift',
 }
 
@@ -53,6 +59,12 @@ export function DocumentTitle() {
     if (auditDetail) {
       const id = decodeURIComponent(auditDetail[1])
       document.title = `${id} · Agent Audit Log · Administration · Red Hat OpenShift`
+      return
+    }
+    const tsPlanDetail = /^\/observe\/troubleshooting-agentic-plans\/([^/]+)$/.exec(pathname)
+    if (tsPlanDetail) {
+      const name = decodeURIComponent(tsPlanDetail[1])
+      document.title = `${name} · Troubleshooting plans · Observe · Red Hat OpenShift`
       return
     }
     document.title = titles[pathname] ?? 'Red Hat OpenShift Console – Applied AI explorations'

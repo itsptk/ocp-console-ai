@@ -1,0 +1,7 @@
+.co-hub-perspective {
+  max-width: fit-content;
+}
+
+.co-hub-perspective__toggle.pf-v6-c-menu-toggle {
+  font-weight: var(--pf-t--global--font--weight--heading--bold);
+}

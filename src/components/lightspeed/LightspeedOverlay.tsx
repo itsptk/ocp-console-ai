@@ -1,61 +1,73 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LightspeedLaunchContext } from '../../state/lightspeedTypes'
+import { useLightspeedPrototype } from '../../state/lightspeedPrototypeContext'
+import type { LightspeedPanelLayout } from '../../state/lightspeedPrototypeTypes'
 import { useLightspeedUi } from '../../state/useLightspeedUi'
-import { LightspeedPanel, type LightspeedChatMessage } from './LightspeedPanel'
+import { buildAssistantReply, type LightspeedChatMessage } from './lightspeedChatTypes'
+import { LightspeedPanel } from './LightspeedPanel'
 import './lightspeed.css'
-
-const cannedReply = (userText: string, title?: string, source?: string): string => {
-  const bits = [
-    'This is a static demo (no cluster, no LLM).',
-    title ? `You opened Lightspeed with context: ${title}.` : null,
-    source ? `Access point: ${source}.` : null,
-    userText ? `Your message was: "${userText.slice(0, 200)}${userText.length > 200 ? '…' : ''}"` : null,
-  ].filter(Boolean)
-  return bits.join(' ')
-}
 
 type SessionProps = {
   activeContext: LightspeedLaunchContext | null
   displayMode: 'fullscreen' | 'side'
+  sidePanelLayout: LightspeedPanelLayout
   onToggleDisplayMode: () => void
-  clearContext: () => void
   onClose: () => void
+}
+
+function makeAssistantMessage(text: string, ctx: LightspeedLaunchContext | null): LightspeedChatMessage {
+  const reply = buildAssistantReply(text, ctx)
+  return {
+    id: `a-${crypto.randomUUID()}`,
+    role: 'assistant',
+    text: reply.kind === 'plain' ? reply.text : 'Cluster memory usage summary',
+    assistantReply: reply,
+  }
 }
 
 /** Owns chat state for one Lightspeed session; parent remounts via `key={sessionKey}` when starting a new session. */
 function LightspeedPanelSession({
   activeContext,
   displayMode,
+  sidePanelLayout,
   onToggleDisplayMode,
-  clearContext,
   onClose,
 }: SessionProps) {
+  const { installState } = useLightspeedPrototype()
+
   const autoSubmitText =
     activeContext?.autoSubmit && activeContext.suggestedPrompt ? activeContext.suggestedPrompt : null
 
   const [messages, setMessages] = useState<LightspeedChatMessage[]>(() => {
-    if (!autoSubmitText) return []
-    return [{ id: `u-${crypto.randomUUID()}`, role: 'user', text: autoSubmitText }]
+    if (installState !== 'ready') return []
+    if (autoSubmitText) {
+      return [{ id: `u-${crypto.randomUUID()}`, role: 'user', text: autoSubmitText }]
+    }
+    if (activeContext?.initialAssistantMessage) {
+      return [
+        {
+          id: `a-${crypto.randomUUID()}`,
+          role: 'assistant',
+          text: activeContext.initialAssistantMessage,
+          assistantReply: { kind: 'plain', text: activeContext.initialAssistantMessage },
+        },
+      ]
+    }
+    return []
   })
-  const [draft, setDraft] = useState(() => (autoSubmitText ? '' : (activeContext?.suggestedPrompt ?? '')))
-  const [isTyping, setIsTyping] = useState(() => autoSubmitText !== null)
+  const [draft, setDraft] = useState(() =>
+    autoSubmitText || installState !== 'ready' ? '' : (activeContext?.suggestedPrompt ?? ''),
+  )
+  const [isTyping, setIsTyping] = useState(() => autoSubmitText !== null && installState === 'ready')
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  /* Fire the canned reply once if we auto-submitted on mount */
   useEffect(() => {
-    if (!autoSubmitText) return
+    if (!autoSubmitText || installState !== 'ready') return
     const text = autoSubmitText
     const ctx = activeContext
     typingTimer.current = setTimeout(() => {
       typingTimer.current = null
-      setMessages((m) => [
-        ...m,
-        {
-          id: `a-${crypto.randomUUID()}`,
-          role: 'assistant',
-          text: cannedReply(text, ctx?.title, ctx?.source),
-        },
-      ])
+      setMessages((m) => [...m, makeAssistantMessage(text, ctx)])
       setIsTyping(false)
     }, 650)
     return () => {
@@ -69,7 +81,7 @@ function LightspeedPanelSession({
 
   const sendText = useCallback(
     (text: string) => {
-      if (!text || isTyping) return
+      if (!text || isTyping || installState !== 'ready') return
       const userMsg: LightspeedChatMessage = {
         id: `u-${crypto.randomUUID()}`,
         role: 'user',
@@ -80,21 +92,26 @@ function LightspeedPanelSession({
       setIsTyping(true)
       typingTimer.current = setTimeout(() => {
         typingTimer.current = null
-        const assistantMsg: LightspeedChatMessage = {
-          id: `a-${crypto.randomUUID()}`,
-          role: 'assistant',
-          text: cannedReply(text, activeContext?.title, activeContext?.source),
-        }
-        setMessages((m) => [...m, assistantMsg])
+        setMessages((m) => [...m, makeAssistantMessage(text, activeContext)])
         setIsTyping(false)
       }, 650)
     },
-    [isTyping, activeContext],
+    [isTyping, activeContext, installState],
   )
 
   const onSend = useCallback(() => {
     sendText(draft.trim())
   }, [draft, sendText])
+
+  const onClearChat = useCallback(() => {
+    if (typingTimer.current) {
+      clearTimeout(typingTimer.current)
+      typingTimer.current = null
+    }
+    setMessages([])
+    setDraft('')
+    setIsTyping(false)
+  }, [])
 
   useEffect(
     () => () => {
@@ -114,10 +131,11 @@ function LightspeedPanelSession({
   return (
     <LightspeedPanel
       displayMode={displayMode}
+      installState={installState}
+      sidePanelLayout={sidePanelLayout}
       onToggleDisplayMode={onToggleDisplayMode}
       onClose={handleClose}
-      activeContext={activeContext}
-      onDismissContext={clearContext}
+      onClearChat={onClearChat}
       messages={messages}
       isTyping={isTyping}
       draft={draft}
@@ -128,18 +146,22 @@ function LightspeedPanelSession({
 }
 
 export const LightspeedOverlay = () => {
-  const {
-    isOpen,
-    displayMode,
-    activeContext,
-    sessionKey,
-    close,
-    setDisplayMode,
-    clearContext,
-  } = useLightspeedUi()
+  const { installState, panelLayout: globalPanelLayout } = useLightspeedPrototype()
+  const { isOpen, displayMode, activeContext, sessionKey, close, setDisplayMode } = useLightspeedUi()
 
-  const toggleDisplayMode = () =>
-    setDisplayMode(displayMode === 'fullscreen' ? 'side' : 'fullscreen')
+  useEffect(() => {
+    if (installState === 'not-installed' && isOpen) close()
+  }, [installState, isOpen, close])
+
+  const sidePanelPushesContent =
+    isOpen && displayMode === 'side' && globalPanelLayout === 'side-panel'
+
+  useEffect(() => {
+    document.body.classList.toggle('co-ls-side-panel-open', sidePanelPushesContent)
+    return () => document.body.classList.remove('co-ls-side-panel-open')
+  }, [sidePanelPushesContent])
+
+  const toggleDisplayMode = () => setDisplayMode(displayMode === 'fullscreen' ? 'side' : 'fullscreen')
 
   return (
     <div className="co-ls-root">
@@ -151,8 +173,8 @@ export const LightspeedOverlay = () => {
           key={sessionKey}
           activeContext={activeContext}
           displayMode={displayMode}
+          sidePanelLayout={globalPanelLayout}
           onToggleDisplayMode={toggleDisplayMode}
-          clearContext={clearContext}
           onClose={close}
         />
       ) : null}

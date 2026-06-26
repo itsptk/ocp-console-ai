@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import './landing-page.css'
 
 const JIRA_URL = 'https://redhat.atlassian.net/browse/HPUX-1453'
-const LAST_UPDATED = 'May 8, 2026'
+const LAST_UPDATED = 'June 9, 2026'
 
 export const LandingPage = () => {
   return (

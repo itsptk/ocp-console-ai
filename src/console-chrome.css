@@ -48,6 +48,12 @@
   z-index: 200;
 }
 
+/* Side panel layout — masthead stays within the narrowed page column */
+body.co-ls-side-panel-open .co-console-page #page-main-header {
+  width: 100%;
+  max-width: 100%;
+}
+
 .co-console-masthead-icon-toggle.pf-v6-c-menu-toggle.pf-m-plain {
   border-radius: var(--pf-t--global--border--radius--pill, 9999px);
 }
