@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Button, ButtonVariant } from '@patternfly/react-core'
+import { getMastheadAriaLabel, getMastheadPlaceholder } from '../../constants/lightspeedEntryContent'
 import { useLightspeedPrototype } from '../../state/lightspeedPrototypeContext'
 import { useCurrentPageContext } from '../../state/useLightspeedPageContext'
 import { useLightspeedUi } from '../../state/useLightspeedUi'
@@ -16,9 +17,12 @@ export const LightspeedMastheadBar = () => {
   const [dismissedSource, setDismissedSource] = useState<string | null>(null)
   const [popoverOpen, setPopoverOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const pillActive = pageCtx !== null && dismissedSource !== pageCtx.source
+  const placeholder = getMastheadPlaceholder(pageCtx, pillActive)
+  const ariaLabel = getMastheadAriaLabel(pageCtx, pillActive)
   const isNotConfigured = installState === 'not-configured'
   const barIconSize = assistantAvatar === 'product-mark' ? 18 : 16
 
@@ -81,7 +85,7 @@ export const LightspeedMastheadBar = () => {
   return (
     <>
       <div className="co-ls-masthead-bar-wrap" ref={wrapRef}>
-        <div className="co-ls-masthead-bar">
+        <div className="co-ls-masthead-bar" ref={barRef}>
           <span className="co-ls-masthead-bar__icon" aria-hidden>
             <LightspeedAssistantAvatar size={barIconSize} />
           </span>
@@ -89,8 +93,8 @@ export const LightspeedMastheadBar = () => {
             ref={inputRef}
             className="co-ls-masthead-bar__input"
             type="text"
-            placeholder="Ask Lightspeed about this cluster…"
-            aria-label="Ask Lightspeed about this cluster"
+            placeholder={placeholder}
+            aria-label={ariaLabel}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onFocus={handleFocus}
@@ -130,11 +134,12 @@ export const LightspeedMastheadBar = () => {
         </button>
       </div>
       <LightspeedEntryPopover
-        anchorRef={wrapRef}
+        anchorRef={barRef}
+        dismissBoundaryRef={wrapRef}
         isOpen={popoverOpen && chatEnabled}
         onClose={() => setPopoverOpen(false)}
         onSelectPrompt={handleSelectPrompt}
-        pageCtx={pageCtx}
+        pageCtx={pillActive ? pageCtx : null}
       />
     </>
   )

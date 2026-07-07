@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Button, ButtonVariant } from '@patternfly/react-core'
 import {
   CaretDownIcon,
@@ -51,8 +52,10 @@ export const LightspeedPanel = ({
   onSend,
 }: Props) => {
   const isFullscreen = displayMode === 'fullscreen'
+  const isSidePanel = displayMode === 'side'
   const isNotConfigured = installState === 'not-configured'
   const hasConversation = messages.length > 0 || isTyping
+  const [resizeTooltipVisible, setResizeTooltipVisible] = useState(false)
 
   const panelClass = [
     'co-ls-panel',
@@ -79,6 +82,28 @@ export const LightspeedPanel = ({
       aria-label="Red Hat OpenShift Lightspeed"
       aria-modal={isFullscreen}
     >
+      {isSidePanel ? (
+        <div
+          className="co-ls-panel__resize-handle"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize panel"
+          onPointerDown={(e) => {
+            e.preventDefault()
+            setResizeTooltipVisible(true)
+          }}
+          onPointerUp={() => setResizeTooltipVisible(false)}
+          onPointerCancel={() => setResizeTooltipVisible(false)}
+          onPointerLeave={() => setResizeTooltipVisible(false)}
+        >
+          <span className="co-ls-panel__resize-grip" aria-hidden />
+          {resizeTooltipVisible ? (
+            <span className="co-ls-panel__resize-tooltip" role="tooltip">
+              Resizing not implemented in prototype
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <div className="co-ls-panel__header">
         <div className="co-ls-panel__header-title">
           <LightspeedAssistantAvatar size={28} className="co-ls-panel__header-mark" />
