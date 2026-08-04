@@ -7,7 +7,6 @@ import {
   Masthead,
   MastheadBrand,
   MastheadContent,
-  MastheadLogo,
   MastheadMain,
   MastheadToggle,
   MenuToggle,
@@ -66,10 +65,10 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
           <PageToggleButton variant={ButtonVariant.plain} id="nav-toggle" aria-label="Side navigation toggle" isHamburgerButton />
         </MastheadToggle>
         <MastheadBrand>
-          <MastheadLogo
-            component={Link}
+          <Link
             to={{ pathname: '/overview', search: location.search }}
             aria-label="Red Hat OpenShift"
+            className="pf-v6-c-masthead__logo"
           >
             <img
               src={`${import.meta.env.BASE_URL}openshift-masthead-logo.svg`}
@@ -78,7 +77,7 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
               height={40}
               style={{ display: 'block' }}
             />
-          </MastheadLogo>
+          </Link>
         </MastheadBrand>
       </MastheadMain>
       <MastheadContent>
