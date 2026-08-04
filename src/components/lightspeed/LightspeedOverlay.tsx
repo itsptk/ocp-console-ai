@@ -11,6 +11,8 @@ type SessionProps = {
   activeContext: LightspeedLaunchContext | null
   displayMode: 'fullscreen' | 'side'
   sidePanelLayout: LightspeedPanelLayout
+  /** Existing OLS: popover sits above the corner FAB */
+  cornerAnchored?: boolean
   onToggleDisplayMode: () => void
   onClose: () => void
 }
@@ -30,6 +32,7 @@ function LightspeedPanelSession({
   activeContext,
   displayMode,
   sidePanelLayout,
+  cornerAnchored = false,
   onToggleDisplayMode,
   onClose,
 }: SessionProps) {
@@ -133,6 +136,7 @@ function LightspeedPanelSession({
       displayMode={displayMode}
       installState={installState}
       sidePanelLayout={sidePanelLayout}
+      cornerAnchored={cornerAnchored}
       onToggleDisplayMode={onToggleDisplayMode}
       onClose={handleClose}
       onClearChat={onClearChat}
@@ -146,7 +150,7 @@ function LightspeedPanelSession({
 }
 
 export const LightspeedOverlay = () => {
-  const { installState, panelLayout: globalPanelLayout } = useLightspeedPrototype()
+  const { installState, panelLayout: globalPanelLayout, accessPointVariant } = useLightspeedPrototype()
   const { isOpen, displayMode, activeContext, sessionKey, close, setDisplayMode } = useLightspeedUi()
 
   useEffect(() => {
@@ -174,6 +178,7 @@ export const LightspeedOverlay = () => {
           activeContext={activeContext}
           displayMode={displayMode}
           sidePanelLayout={globalPanelLayout}
+          cornerAnchored={accessPointVariant === 'corner-fab'}
           onToggleDisplayMode={toggleDisplayMode}
           onClose={close}
         />

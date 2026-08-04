@@ -28,6 +28,8 @@ type Props = {
   displayMode: LightspeedDisplayMode
   installState: LightspeedInstallState
   sidePanelLayout: LightspeedPanelLayout
+  /** Existing OLS: popover sits above the corner FAB */
+  cornerAnchored?: boolean
   onToggleDisplayMode: () => void
   onClose: () => void
   onClearChat: () => void
@@ -42,6 +44,7 @@ export const LightspeedPanel = ({
   displayMode,
   installState,
   sidePanelLayout,
+  cornerAnchored = false,
   onToggleDisplayMode,
   onClose,
   onClearChat,
@@ -56,11 +59,13 @@ export const LightspeedPanel = ({
   const isNotConfigured = installState === 'not-configured'
   const hasConversation = messages.length > 0 || isTyping
   const [resizeTooltipVisible, setResizeTooltipVisible] = useState(false)
+  const showResizeHandle = isSidePanel && sidePanelLayout === 'side-panel'
 
   const panelClass = [
     'co-ls-panel',
     `co-ls-panel--${displayMode}`,
     displayMode === 'side' ? `co-ls-panel--${sidePanelLayout}` : '',
+    cornerAnchored ? 'co-ls-panel--corner-fab' : '',
     hasConversation ? 'co-ls-panel--conversation' : '',
   ]
     .filter(Boolean)
@@ -82,7 +87,7 @@ export const LightspeedPanel = ({
       aria-label="Red Hat OpenShift Lightspeed"
       aria-modal={isFullscreen}
     >
-      {isSidePanel ? (
+      {showResizeHandle ? (
         <div
           className="co-ls-panel__resize-handle"
           role="separator"

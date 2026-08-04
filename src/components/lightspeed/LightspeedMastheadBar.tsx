@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { Button, ButtonVariant } from '@patternfly/react-core'
 import { getMastheadAriaLabel, getMastheadPlaceholder } from '../../constants/lightspeedEntryContent'
 import { useLightspeedPrototype } from '../../state/lightspeedPrototypeContext'
 import { useCurrentPageContext } from '../../state/useLightspeedPageContext'
@@ -7,10 +6,10 @@ import { useLightspeedUi } from '../../state/useLightspeedUi'
 import { LightspeedEntryPopover } from './LightspeedEntryPopover'
 import { LightspeedAssistantAvatar } from './LightspeedAssistantAvatar'
 
-/** Masthead omnibox + context pill + Open button. */
+/** Masthead omnibox + context pill. Panel open/close is via the masthead icon. */
 export const LightspeedMastheadBar = () => {
   const { installState, chatEnabled, assistantAvatar } = useLightspeedPrototype()
-  const { open, openWithContext } = useLightspeedUi()
+  const { openWithContext } = useLightspeedUi()
   const pageCtx = useCurrentPageContext()
 
   const [value, setValue] = useState('')
@@ -75,9 +74,6 @@ export const LightspeedMastheadBar = () => {
           </span>
           <span className="co-ls-masthead-bar__disabled-text">OpenShift Lightspeed is not configured</span>
         </div>
-        <Button variant={ButtonVariant.secondary} className="co-ls-masthead-open" onClick={open}>
-          Configure
-        </Button>
       </div>
     )
   }
@@ -129,9 +125,6 @@ export const LightspeedMastheadBar = () => {
             ↵
           </button>
         </div>
-        <button type="button" className="co-ls-masthead-open" onClick={open}>
-          Open
-        </button>
       </div>
       <LightspeedEntryPopover
         anchorRef={barRef}

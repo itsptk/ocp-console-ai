@@ -16,8 +16,8 @@ export type LightspeedLaunchContext = {
   /** Pre-seeded assistant message when opening (e.g. RCA revision flow) */
   initialAssistantMessage?: string
   /**
-   * 'fullscreen' — omnibar / Open button (covers the full console area)
-   * 'side'       — in-context actions (right panel; console remains visible behind)
+   * 'fullscreen' — omnibar submit without page context (covers the full console area)
+   * 'side'       — masthead icon / in-context actions (right panel; console remains visible behind)
    * Defaults to 'side' when omitted from openWithContext; open() always uses 'fullscreen'.
    */
   displayMode?: 'fullscreen' | 'side'

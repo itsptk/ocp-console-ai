@@ -115,6 +115,48 @@ body.co-ls-side-panel-open .co-console-page.pf-v6-c-page {
   width: var(--co-ls-panel-w);
 }
 
+/* Existing OLS — popover anchored above the lower-right FAB */
+.co-ls-panel--side.co-ls-panel--popover.co-ls-panel--corner-fab {
+  top: auto;
+  right: 24px;
+  bottom: 88px;
+  width: min(480px, calc(100vw - 48px));
+  height: min(640px, calc(100dvh - 112px));
+  max-height: calc(100dvh - 112px);
+  border-radius: 12px;
+}
+
+/* Lower-right launcher — product mark only (no circular button chrome) */
+.co-ls-corner-fab {
+  position: fixed;
+  z-index: calc(var(--co-ls-z) + 1);
+  right: 24px;
+  bottom: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+}
+
+.co-ls-corner-fab:hover {
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.36));
+}
+
+.co-ls-corner-fab:focus-visible {
+  outline: 2px solid var(--pf-t--global--color--brand--default, #0066cc);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.co-ls-corner-fab img {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
 /* Fullscreen scrim — dims the console behind the floating panel */
 .co-ls-scrim {
   position: fixed;
@@ -560,11 +602,10 @@ body.co-ls-side-panel-open #masthead-toolbar .pf-v6-c-toolbar__content > .pf-v6-
   flex-shrink: 0;
 }
 
-/* Masthead omnibox wrap — bar + Open button sit side by side */
+/* Masthead omnibox wrap */
 .co-ls-masthead-bar-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
   width: clamp(340px, 40vw, 680px);
   margin: 0 auto;
 }
@@ -671,27 +712,6 @@ body.co-ls-side-panel-open #masthead-toolbar .pf-v6-c-toolbar__content > .pf-v6-
 
 .co-ls-masthead-pill__dismiss:hover {
   color: #fff;
-}
-
-.co-ls-masthead-open {
-  flex-shrink: 0;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 20px;
-  border: 1.5px solid var(--pf-t--global--border--color--default, #8a8d90);
-  background: var(--pf-t--global--background--color--200, #f5f5f5);
-  color: var(--pf-t--global--text--color--regular, #151515);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.co-ls-masthead-open:hover {
-  border-color: var(--pf-t--global--color--brand--default, #0066cc);
-  background: var(--pf-t--global--background--color--100, #fff);
-  color: var(--pf-t--global--color--brand--default, #0066cc);
 }
 
 .co-ls-masthead-bar--disabled {
