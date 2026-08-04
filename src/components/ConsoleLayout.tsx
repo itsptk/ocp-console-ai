@@ -36,6 +36,7 @@ import {
 } from '@patternfly/react-icons'
 import { LightspeedMastheadBar } from './lightspeed/LightspeedMastheadBar'
 import { LightspeedMastheadIcon } from './lightspeed/LightspeedMastheadIcon'
+import { LightspeedCornerFab } from './lightspeed/LightspeedCornerFab'
 import { LightspeedOverlay } from './lightspeed/LightspeedOverlay'
 import { PrototypeControls } from './PrototypeControls'
 import { useLightspeedPrototype } from '../state/lightspeedPrototypeContext'
@@ -51,8 +52,12 @@ const mastheadDisplay = {
 
 export const ConsoleLayout = ({ children }: PropsWithChildren) => {
   const location = useLocation()
-  const { showMastheadAccess, accessPointVariant, installState } = useLightspeedPrototype()
+  const { showMastheadAccess, accessPointVariant, installState, studyMode } = useLightspeedPrototype()
   const showAgenticPlansNav = installState !== 'not-installed'
+  const showOmnibar = showMastheadAccess && accessPointVariant === 'omnibar'
+  const showMastheadIcon =
+    showMastheadAccess && (accessPointVariant === 'omnibar' || accessPointVariant === 'icon-tray')
+  const showCornerFab = showMastheadAccess && accessPointVariant === 'corner-fab'
 
   const header = (
     <Masthead display={mastheadDisplay} id="page-main-header">
@@ -62,8 +67,8 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
         </MastheadToggle>
         <MastheadBrand>
           <MastheadLogo
-            component="a"
-            href={`${import.meta.env.BASE_URL}workloads/pods`.replace(/\/{2,}/g, '/')}
+            component={Link}
+            to={{ pathname: '/overview', search: location.search }}
             aria-label="Red Hat OpenShift"
           >
             <img
@@ -79,7 +84,7 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
       <MastheadContent>
         <Toolbar id="masthead-toolbar" isFullHeight isStatic ouiaId="masthead-toolbar">
           <ToolbarContent>
-            {showMastheadAccess && accessPointVariant === 'omnibar' ? (
+            {showOmnibar ? (
               <ToolbarGroup align={{ default: 'alignCenter' }} style={{ flex: 1 }}>
                 <ToolbarItem style={{ width: '100%' }}>
                   <LightspeedMastheadBar />
@@ -93,7 +98,7 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
               align={{ default: 'alignEnd' }}
               gap={{ default: 'gapNone', md: 'gapMd' }}
             >
-              {showMastheadAccess && accessPointVariant === 'icon-tray' ? (
+              {showMastheadIcon ? (
                 <ToolbarItem>
                   <LightspeedMastheadIcon />
                 </ToolbarItem>
@@ -354,7 +359,8 @@ export const ConsoleLayout = ({ children }: PropsWithChildren) => {
         </PageSection>
       </Page>
       <LightspeedOverlay />
-      <PrototypeControls />
+      {showCornerFab ? <LightspeedCornerFab /> : null}
+      {studyMode ? null : <PrototypeControls />}
     </>
   )
 }

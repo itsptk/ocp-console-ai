@@ -6,9 +6,12 @@ import type {
   LightspeedInstallState,
   LightspeedPanelLayout,
   LightspeedPrototypeValue,
+  LightspeedStudyMode,
 } from './lightspeedPrototypeTypes'
+import { STUDY_PRESETS } from './lightspeedPrototypeTypes'
 
 const STORAGE_KEY = 'summit-act1-ls-prototype'
+const STUDY_SESSION_KEY = 'summit-act1-ls-study'
 
 type StoredSettings = {
   accessPointVariant?: LightspeedAccessPointVariant
@@ -38,46 +41,86 @@ const loadSettings = (): StoredSettings => {
   }
 }
 
+const isStudyMode = (value: string | null): value is LightspeedStudyMode =>
+  value === 'omnibar' || value === 'toggle' || value === 'existing'
+
+/**
+ * Study mode only when `?study=omnibar|toggle|existing` is on the URL at mount.
+ * No query param → normal prototype with design variation controls.
+ * In-app navigation keeps the lock via React state (provider stays mounted).
+ */
+const resolveStudyMode = (): LightspeedStudyMode | null => {
+  try {
+    // Clear legacy sticky study flag from earlier builds
+    sessionStorage.removeItem(STUDY_SESSION_KEY)
+    const fromUrl = new URLSearchParams(window.location.search).get('study')
+    return isStudyMode(fromUrl) ? fromUrl : null
+  } catch {
+    return null
+  }
+}
+
 const LightspeedPrototypeContext = createContext<LightspeedPrototypeValue | null>(null)
 
 export const LightspeedPrototypeProvider = ({ children }: PropsWithChildren) => {
-  const saved = loadSettings()
+  const initialStudyMode = resolveStudyMode()
+  const studyPreset = initialStudyMode ? STUDY_PRESETS[initialStudyMode] : null
+  const saved = studyPreset ? {} : loadSettings()
+
+  const [studyMode] = useState<LightspeedStudyMode | null>(initialStudyMode)
 
   const [accessPointVariant, setAccessPointVariantState] = useState<LightspeedAccessPointVariant>(
-    saved.accessPointVariant ?? 'omnibar',
+    studyPreset?.accessPointVariant ?? saved.accessPointVariant ?? 'omnibar',
   )
   const [installState, setInstallStateState] = useState<LightspeedInstallState>(
-    saved.installState ?? 'ready',
+    studyPreset?.installState ?? saved.installState ?? 'ready',
   )
   const [panelLayout, setPanelLayoutState] = useState<LightspeedPanelLayout>(
-    saved.panelLayout ?? 'side-panel',
+    studyPreset?.panelLayout ?? saved.panelLayout ?? 'side-panel',
   )
   const [assistantAvatar, setAssistantAvatarState] = useState<LightspeedAssistantAvatarVariant>(
-    saved.assistantAvatar ?? 'robot',
+    studyPreset?.assistantAvatar ?? saved.assistantAvatar ?? 'robot',
   )
 
   useEffect(() => {
+    if (studyMode) return
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ accessPointVariant, installState, panelLayout, assistantAvatar }),
     )
-  }, [accessPointVariant, installState, panelLayout, assistantAvatar])
+  }, [studyMode, accessPointVariant, installState, panelLayout, assistantAvatar])
 
-  const setAccessPointVariant = useCallback((variant: LightspeedAccessPointVariant) => {
-    setAccessPointVariantState(variant)
-  }, [])
+  const setAccessPointVariant = useCallback(
+    (variant: LightspeedAccessPointVariant) => {
+      if (studyMode) return
+      setAccessPointVariantState(variant)
+    },
+    [studyMode],
+  )
 
-  const setInstallState = useCallback((state: LightspeedInstallState) => {
-    setInstallStateState(state)
-  }, [])
+  const setInstallState = useCallback(
+    (state: LightspeedInstallState) => {
+      if (studyMode) return
+      setInstallStateState(state)
+    },
+    [studyMode],
+  )
 
-  const setPanelLayout = useCallback((layout: LightspeedPanelLayout) => {
-    setPanelLayoutState(layout)
-  }, [])
+  const setPanelLayout = useCallback(
+    (layout: LightspeedPanelLayout) => {
+      if (studyMode) return
+      setPanelLayoutState(layout)
+    },
+    [studyMode],
+  )
 
-  const setAssistantAvatar = useCallback((avatar: LightspeedAssistantAvatarVariant) => {
-    setAssistantAvatarState(avatar)
-  }, [])
+  const setAssistantAvatar = useCallback(
+    (avatar: LightspeedAssistantAvatarVariant) => {
+      if (studyMode) return
+      setAssistantAvatarState(avatar)
+    },
+    [studyMode],
+  )
 
   const showMastheadAccess = installState !== 'not-installed'
   const inlineAiEnabled = installState === 'ready'
@@ -96,6 +139,7 @@ export const LightspeedPrototypeProvider = ({ children }: PropsWithChildren) => 
       showMastheadAccess,
       inlineAiEnabled,
       chatEnabled,
+      studyMode,
     }),
     [
       accessPointVariant,
@@ -109,6 +153,7 @@ export const LightspeedPrototypeProvider = ({ children }: PropsWithChildren) => 
       showMastheadAccess,
       inlineAiEnabled,
       chatEnabled,
+      studyMode,
     ],
   )
 

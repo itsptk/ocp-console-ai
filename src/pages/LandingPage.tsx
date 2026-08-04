@@ -1,10 +1,16 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import './landing-page.css'
 
 const JIRA_URL = 'https://redhat.atlassian.net/browse/HPUX-1603'
 const LAST_UPDATED = 'July 7, 2026'
 
 export const LandingPage = () => {
+  const location = useLocation()
+  const study = new URLSearchParams(location.search).get('study')
+  if (study === 'omnibar' || study === 'toggle' || study === 'existing') {
+    return <Navigate to={`/workloads/pods?study=${study}`} replace />
+  }
+
   return (
     <div className="co-splash">
       <div className="co-splash__inner">

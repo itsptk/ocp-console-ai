@@ -14,8 +14,9 @@ import type {
 import './prototype-controls.css'
 
 const accessOptions: { id: LightspeedAccessPointVariant; label: string }[] = [
-  { id: 'omnibar', label: 'Omni-bar' },
-  { id: 'icon-tray', label: 'Masthead icon' },
+  { id: 'omnibar', label: 'Omni-bar and toggle button' },
+  { id: 'icon-tray', label: 'Toggle button only' },
+  { id: 'corner-fab', label: 'Existing (corner button)' },
 ]
 
 const layoutOptions: { id: LightspeedPanelLayout; label: string }[] = [
@@ -47,6 +48,14 @@ export const PrototypeControls = () => {
     setAssistantAvatar,
   } = useLightspeedPrototype()
 
+  const selectAccessPoint = (id: LightspeedAccessPointVariant) => {
+    setAccessPointVariant(id)
+    if (id === 'corner-fab') {
+      setPanelLayout('popover')
+      setAssistantAvatar('product-mark')
+    }
+  }
+
   return (
     <div className="co-prototype-controls" aria-label="LightSpeed Chat Rendering Prototype controls">
       <Content component="p" className="co-prototype-controls__title">
@@ -64,7 +73,7 @@ export const PrototypeControls = () => {
                   <Button
                     variant={accessPointVariant === opt.id ? 'primary' : 'control'}
                     size="sm"
-                    onClick={() => setAccessPointVariant(opt.id)}
+                    onClick={() => selectAccessPoint(opt.id)}
                   >
                     {opt.label}
                   </Button>
