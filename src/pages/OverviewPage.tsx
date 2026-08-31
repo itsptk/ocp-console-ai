@@ -43,11 +43,9 @@ import { useMemo, useState } from 'react'
 import { OPENSHIFT_LIGHTSPEED_VERSION } from '../constants/lightspeed'
 import { ScenarioToolbar } from '../components/ScenarioToolbar'
 import { useDemoState } from '../state/demoState'
-import { useLightspeedUi } from '../state/useLightspeedUi'
 
 export const OverviewPage = () => {
   const { events } = useDemoState()
-  const { openWithContext } = useLightspeedUi()
   const [gettingStartedOpen, setGettingStartedOpen] = useState(true)
 
   const recentEvents = useMemo(
@@ -263,29 +261,6 @@ export const OverviewPage = () => {
                                     </Button>
                                     <Content component="p" className="co-gs-muted">
                                       Assess risk, validate integrity, secure artifacts, release safely.
-                                    </Content>
-                                  </StackItem>
-                                  <StackItem>
-                                    <Button
-                                      variant={ButtonVariant.link}
-                                      isInline
-                                      icon={<AngleRightIcon />}
-                                      iconPosition="end"
-                                      className="co-gs-feature-title-link"
-                                      onClick={() =>
-                                        openWithContext({
-                                          source: 'overview-getting-started',
-                                          title: 'OpenShift Lightspeed',
-                                          summary:
-                                            'You opened Lightspeed from the cluster overview Getting Started card. In a real cluster, context would include the current perspective and selected project.',
-                                          suggestedPrompt: 'What can OpenShift Lightspeed help me with on this cluster?',
-                                        })
-                                      }
-                                    >
-                                      OpenShift Lightspeed
-                                    </Button>
-                                    <Content component="p" className="co-gs-muted">
-                                      Your personal AI helper.
                                     </Content>
                                   </StackItem>
                                 </Stack>
